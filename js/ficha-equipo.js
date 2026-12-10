@@ -484,18 +484,21 @@ export async function crearFichaJugadorasDeSiempre(equipo, color) {
 }
 
 async function displayJugadorasActuales(id, jugadoras, color) {
-    // Ordenar por jugadoras.posiciones_ids[0] para que aparezcan en orden de posición
     jugadoras.sort((a, b) => {
-        const posA = a.posiciones_ids?.[0] || 999; // Si no tiene posición, lo ponemos al final
+        const posA = a.posiciones_ids?.[0] || 999;
         const posB = b.posiciones_ids?.[0] || 999;
         return posA - posB;
     });
+
     const container = document.getElementById(id);
     if (!container) return;
-    container.innerHTML = ''; // Limpiamos antes de mostrar nuevas jugadoras
-    if (!jugadoras || jugadoras.length === 0) return;
 
-    // Opcional: Mantener el contenedor de destacadas si lo usas arriba
+    container.innerHTML = '';
+    if (!jugadoras || jugadoras.length === 0) {
+        initJugadorasSlider(0); // Limpia puntos y bloquea flechas si no hay jugadoras
+        return;
+    }
+
     const destacadosContainer = document.getElementById('jugadoras-destacadas-container');
     if (destacadosContainer) {
         destacadosContainer.innerHTML = '';
@@ -506,54 +509,26 @@ async function displayJugadorasActuales(id, jugadoras, color) {
         destacadosContainer.appendChild(crearCardDestacada(masAlta, 'MÁS ALTA'));
     }
 
-    /* --- COMENTADO/ELIMINADO: Lógica del campo de fútbol y suplentes ---
-    await esperarGridTactico();
-    limpiarCampoYSuplentes();
-
-    // Ordenar por IDs de posición
-    jugadoras.sort((a, b) => {
-        const idA = a.posiciones_ids?.[0] || 999;
-        const idB = b.posiciones_ids?.[0] || 999;
-        return idA - idB;
-    });
-
-    const suplentesContainer = document.getElementById('suplentes');
-    const fragmentSuplentes = document.createDocumentFragment();
-
-    jugadoras.forEach(jugadora => {
-        const posicionPrincipal = jugadora.posiciones_ids?.[0];
-        let colocadoEnCampo = false;
-
-        if (posicionPrincipal) {
-            colocadoEnCampo = ponerJugadoraEnField(jugadora, posicionPrincipal);
-        }
-
-        if (!colocadoEnCampo) {
-            const cardJugadora = crearFichaBaseJugadora(jugadora, color, false);
-            fragmentSuplentes.appendChild(cardJugadora);
-        }
-    });
-
-    if (suplentesContainer) {
-        suplentesContainer.appendChild(fragmentSuplentes);
-    }
-    ------------------------------------------------------------------- */
-
-    // --- NUEVO: Renderizado lineal idéntico al de históricas ---
     const fragment = document.createDocumentFragment();
 
     jugadoras.forEach((jugadora, index) => {
-        // Usamos la misma función base, pasando false (porque no son históricas)
         const cardJugadora = crearFichaBaseJugadora(jugadora, color, false);
+        // Asegura que no queden bloqueadas si tu CSS base tiene pointer-events o visibilidad
+        cardJugadora.style.pointerEvents = 'auto';
         fragment.appendChild(cardJugadora);
 
-        // Añadimos la clase .visible con retraso escalonado igual que en las históricas
         setTimeout(() => {
             cardJugadora.classList.add('visible');
         }, index * 100);
     });
 
+    // 1. Primero insertamos las cartas en el DOM
     container.appendChild(fragment);
+
+    // 2. Después inicializamos el slider ya con las cartas presentes en el DOM
+    requestAnimationFrame(() => {
+        initJugadorasSlider(id, 0);
+    });
 }
 
 function displayJugadorasHistoricas(id, jugadoras, color) {
@@ -583,6 +558,10 @@ function displayJugadorasHistoricas(id, jugadoras, color) {
     });
 
     container.appendChild(fragment);
+
+    requestAnimationFrame(() => {
+        initJugadorasSlider(id, 0);
+    });
 }
 
 export function filtrarJugadorasPorTemporada(temporada) {
@@ -610,7 +589,8 @@ export function filtrarJugadorasPorTemporada(temporada) {
     }else{
         console.log(jugadorasFiltradas)
         historicasPlaceholder.style.display = 'none';
-        jugadorasContainer.style.display = 'grid';
+        jugadorasContainer.style.display = 'grid'
+        jugadorasContainer.classList.add('active'); // Limpiamos antes de mostrar nuevas jugadoras
         displayJugadorasHistoricas('jugadoras-container', jugadorasFiltradas, jugadorasHistoricas.success?.[0]?.equipo?.color || 'var(--color-primario)');
     }
     return jugadorasFiltradas;
@@ -727,5 +707,111 @@ function calcularValorMercadoTotal(jugadoras) {
         const valor = jugadora.market_value ? parseFloat(jugadora.market_value) : 0;
         return total + valor;
     }, 0));
+}
+
+function initJugadorasSlider(containerId = 'jugadoras-actuales-container', initialIndex = 0) {
+    const container = typeof containerId === 'string'
+        ? document.getElementById(containerId)
+        : containerId;
+
+    if (!container) return;
+
+    const section = container.closest('.jugadoras-slider-section') || document;
+    const dotsContainer = section.querySelector('.slider-dots');
+    const prevBtn = section.querySelector('.slider-prev');
+    const nextBtn = section.querySelector('.slider-next');
+
+    if (!dotsContainer || !prevBtn || !nextBtn) return;
+
+    const cards = Array.from(container.querySelectorAll('.jugadora-wrapper'));
+    dotsContainer.innerHTML = '';
+
+    let currentIndex = 0;
+
+    if (!cards.length) {
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+    }
+
+    currentIndex = Math.min(Math.max(initialIndex, 0), cards.length - 1);
+
+    // 1. Crear puntos dinámicamente según el número de jugadoras
+    const dots = cards.map((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slider-dot';
+        dot.setAttribute('aria-label', `Ir a jugadora ${index + 1}`);
+        dot.addEventListener('click', () => goToSlide(index));
+        dotsContainer.appendChild(dot);
+        return dot;
+    });
+
+    // 2. Actualizar clases visuales (carta central, punto activo y estado de flechas)
+    function updateUI(index) {
+        currentIndex = index;
+        cards.forEach((card, i) => card.classList.toggle('is-center', i === index));
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+        prevBtn.disabled = index <= 0;
+        nextBtn.disabled = index >= cards.length - 1;
+    }
+
+    // 3. Centrar exactamente una carta por índice
+    function goToSlide(index, smooth = true) {
+        const clamped = Math.min(Math.max(index, 0), cards.length - 1);
+        const targetCard = cards[clamped];
+        const targetScrollLeft =
+            targetCard.offsetLeft - (container.clientWidth / 2) + (targetCard.offsetWidth / 2);
+
+        container.scrollTo({
+            left: Math.max(0, targetScrollLeft),
+            behavior: smooth ? 'smooth' : 'auto'
+        });
+        updateUI(clamped);
+    }
+
+    // 4. Detectar qué carta está más cerca del centro al deslizar manualmente
+    if (!container.dataset.sliderScrollBound) {
+        container.dataset.sliderScrollBound = 'true';
+        let scrollTicking = false;
+
+        container.addEventListener('scroll', () => {
+            if (scrollTicking) return;
+            scrollTicking = true;
+
+            requestAnimationFrame(() => {
+                const currentCards = Array.from(container.querySelectorAll('.jugadora-wrapper'));
+                if (!currentCards.length) {
+                    scrollTicking = false;
+                    return;
+                }
+
+                const containerCenter = container.scrollLeft + container.clientWidth / 2;
+                let closestIndex = 0;
+                let minDistance = Infinity;
+
+                currentCards.forEach((card, index) => {
+                    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+                    const distance = Math.abs(containerCenter - cardCenter);
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestIndex = index;
+                    }
+                });
+
+                if (closestIndex !== currentIndex) {
+                    updateUI(closestIndex);
+                }
+                scrollTicking = false;
+            });
+        });
+    }
+
+    // 5. Eventos de flechas (paso a paso)
+    prevBtn.onclick = () => goToSlide(currentIndex - 1);
+    nextBtn.onclick = () => goToSlide(currentIndex + 1);
+
+    // 6. Posicionar inmediatamente en la carta inicial sin salto brusco
+    goToSlide(currentIndex, false);
 }
 

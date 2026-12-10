@@ -64,29 +64,29 @@
 </head>
 <body {% if usuario_sesion.equipo_favorito.id_equipo %}data-team="{{ usuario_sesion.equipo_favorito.id_equipo }}"{% endif %}>
     <header class="navbar">
-    <div class="header-container">
-        <a href="index.html" class="logo-link">
-            <img src="img/logo.webp" alt="Logo FutFemWiki" class="logo-img">
-        </a>
-        
-        <h1 id="logo-wiki">FUTFEM <span>WIKI</span></h1>
+        <div class="header-container">
+            <a href="index.html" class="logo-link">
+                <img src="img/logo.webp" alt="Logo FutFemWiki" class="logo-img">
+            </a>
+            
+            <h1 id="logo-wiki">FUTFEM <span>WIKI</span></h1>
 
-        <!-- 🍔 Botón Hamburguesa para móvil -->
-        <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
+            <!-- 🍔 Botón Hamburguesa para móvil -->
+            <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-        <!-- Menú de navegación -->
-        <nav class="nav-container" id="nav-menu">
-            <ul class="nav-links">
-                <li><a href="jugadoras.html" class="active">Jugadoras</a></li>
-                <li><a href="ligas.html">Equipos</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
+            <!-- Menú de navegación -->
+            <nav class="nav-container" id="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="jugadoras.html" class="active">Jugadoras</a></li>
+                    <li><a href="ligas.html">Equipos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
 
     <canvas id="canvas" width="500" height="500" class="canvas-bg"></canvas>
 

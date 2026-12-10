@@ -30,32 +30,38 @@
     <link rel="stylesheet" href="css/combo.css">
     <link rel="stylesheet" href="css/wiki.css">
     <link rel="stylesheet" href="css/equipos-liga.css">
+
+    <style>
+        .maplibregl-control-container{
+            display: none !important;
+        }
+    </style>
 </head>
 <body>
-<header class="navbar">
-    <div class="header-container">
-        <a href="index.html" class="logo-link">
-            <img src="img/logo.webp" alt="Logo FutFemWiki" class="logo-img">
-        </a>
-        
-        <h1 id="logo-wiki">FUTFEM <span>WIKI</span></h1>
+    <header class="navbar">
+        <div class="header-container">
+            <a href="index.html" class="logo-link">
+                <img src="img/logo.webp" alt="Logo FutFemWiki" class="logo-img">
+            </a>
+            
+            <h1 id="logo-wiki">FUTFEM <span>WIKI</span></h1>
 
-        <!-- 🍔 Botón Hamburguesa para móvil -->
-        <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
+            <!-- 🍔 Botón Hamburguesa para móvil -->
+            <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-        <!-- Menú de navegación -->
-        <nav class="nav-container" id="nav-menu">
-            <ul class="nav-links">
-                <li><a href="jugadoras.html">Jugadoras</a></li>
-                <li><a href="ligas.html" class="active">Equipos</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
+            <!-- Menú de navegación -->
+            <nav class="nav-container" id="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="jugadoras.html" class="active">Jugadoras</a></li>
+                    <li><a href="ligas.html">Equipos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
 
 <section id="wiki-equipos" style="height: 100%; width: 100%;">
     
@@ -70,7 +76,6 @@
 </section>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/gsap.min.js" defer></script>
 <script src="https://unpkg.com/maplibre-gl@5.18.0/dist/maplibre-gl.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.2/color-thief.umd.js" defer></script>
 <script type="module">
     import { inicializarEquiposLiga } from '/js/equipos-liga.js';
 

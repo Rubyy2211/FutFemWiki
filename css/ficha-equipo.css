@@ -64,6 +64,7 @@ header.scrolled{
     justify-content: center;
     align-items: center;
     margin-bottom: 10%;
+    height: 100%;
     /*background-color: color-mix(in srgb, var(--color-secundario, #121212) 80%, var(--equipo-color) 10%);*/
 }
 
@@ -162,6 +163,10 @@ header.scrolled{
     justify-content: center;
     width: fit-content;
     width: 100%;
+}
+
+#plantilla.tab-content{
+    height: 50dvh;
 }
 
 /* 1. El contenedor padre maneja la distribución vertical */
@@ -1414,8 +1419,8 @@ section#jugadoras-destacadas .jugadora-item{
 }
 
 section#jugadoras-destacadas .jugadora-item img{
-    width: 80%;
-    height: Auto;
+    height: 100%;
+    width: auto;
 }
 
 section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
@@ -1452,6 +1457,12 @@ section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
     height: 100%;
     gap: 10px !important;
     /*max-width: 1000px;*/
+}
+
+#jugadoras-actuales-container .jugadora-wrapper{
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #jugadoras-actuales .football-field{
@@ -1769,6 +1780,7 @@ section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
     padding-inline: 0;
     flex-direction: row;
     height: 100%;
+    overflow-y: hidden;
 }
 
 #tabla-jugadoras-destacadas #jugadoras-destacadas-container>div{
@@ -1779,10 +1791,10 @@ section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
     min-width: 20%;
     align-items: center !important;
     text-align: start !important;
-    padding: 10px;
     padding-right: 0;
     border: none;
     position: relative;
+    max-height: 100%;
 }
 
 #tabla-jugadoras-destacadas #jugadoras-destacadas-container .jugadora-nombre-container{
@@ -1930,7 +1942,7 @@ section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
 }
 
 .container-jugadoras {
-    display: flex;
+    display: flex !important;
     flex-direction: row;
     width: 100%;             /* ocupar todo el ancho posible */
     overflow-x: auto;            /* habilita scroll horizontal */
@@ -1942,14 +1954,145 @@ section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
     max-width: 100%;
 }
 
-#jugadoras-container, #jugadoras-actuales-container{
+.jugadoras-slider-section {
+    --card-width: 150px;
+    --card-gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+#jugadoras-container{
+    display: none  !important;
+}
+
+#jugadoras-container.active{
+    display: flex !important;
+}
+
+/* Ambos contenedores comparten pista y centrado */
+.jugadoras-slider-section .container-jugadoras,
+#jugadoras-container,
+#jugadoras-actuales-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--card-gap);
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-inline: calc(50% - (var(--card-width) / 2));
+    padding-block: 16px;
+    box-sizing: border-box;
+    scrollbar-width: none; /* Firefox */
+    order: 1;
+}
+
+.jugadoras-slider-section .container-jugadoras::-webkit-scrollbar,
+#jugadoras-container::-webkit-scrollbar,
+#jugadoras-actuales-container::-webkit-scrollbar {
+    display: none; /* Chrome / Safari / Edge */
+}
+
+/* Mantén oculto el contenedor cuando esté vacío o con .is-hidden */
+.container-jugadoras.is-hidden {
+    display: none;
+}
+
+/* Cada carta en ambos sliders */
+.jugadoras-slider-section .container-jugadoras .jugadora-wrapper,
+#jugadoras-container .jugadora-wrapper,
+#jugadoras-actuales-container .jugadora-wrapper {
+    flex: 0 0 var(--card-width);
+    width: var(--card-width);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0.55;
+    transform: scale(0.92);
+    position: relative;
+    z-index: 1;
+}
+
+.jugadoras-slider-section .container-jugadoras .jugadora-wrapper.visible,
+#jugadoras-container .jugadora-wrapper.visible,
+#jugadoras-actuales-container .jugadora-wrapper.visible {
+    opacity: 0.55;
+}
+
+/* Carta central activa */
+.jugadoras-slider-section .container-jugadoras .jugadora-wrapper.is-center,
+.jugadoras-slider-section .container-jugadoras .jugadora-wrapper.visible.is-center,
+#jugadoras-container .jugadora-wrapper.is-center,
+#jugadoras-container .jugadora-wrapper.visible.is-center,
+#jugadoras-actuales-container .jugadora-wrapper.is-center,
+#jugadoras-actuales-container .jugadora-wrapper.visible.is-center {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+}
+
+/* Controles inferiores */
+.slider-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 10px;
+    order: 2;
+}
+
+.slider-arrow {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 150px));
-    overflow-y: auto;
-    justify-items: center;
-    width: fit-content;
-    height: 100%;
-    max-width: 1000px;
+    place-items: center;
+    font-size: 16px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.slider-arrow:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.06);
+}
+
+.slider-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.slider-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.slider-dot {
+    width: 9px;
+    height: 9px !important;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+
+.slider-dot.active {
+    width: 24px;
+    background: #fff;
 }
 
 .container-jugadoras::-webkit-scrollbar {
@@ -2015,7 +2158,7 @@ section#jugadoras-actuales, section#jugadoras-destacadas, section#palmares{
                 color-mix(in srgb, var(--color-secundario) 30%, transparent)
             );
     background-blend-mode: overlay;
-    border-radius: 16px;
+    border-radius: 10px;
     box-shadow: none !important;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);

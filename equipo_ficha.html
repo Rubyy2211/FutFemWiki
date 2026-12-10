@@ -234,235 +234,50 @@
                 </div>
 
                 <!-- Pestaña 2: PLANTILLA COMPLETA -->
-                <div id="plantilla" class="tab-content">  
-                    <div id="jugadoras-actuales-container" class="container-jugadoras">
-                        <div class="selector">
-                            <a href="#campo">Titulares</a>
-                            <a href="#suplentes">Suplentes</a>
+                <div id="plantilla" class="tab-content">
+                    <div class="jugadoras-slider-section" data-slider-container="jugadoras-actuales-container">
+                        <div id="jugadoras-actuales-container" class="container-jugadoras"></div>
+
+                        <div class="slider-controls">
+                            <button type="button" class="slider-arrow slider-prev" aria-label="Anterior">&#10094;</button>
+                            <div class="slider-dots"></div>
+                            <button type="button" class="slider-arrow slider-next" aria-label="Siguiente">&#10095;</button>
                         </div>
-                        <div id="campo">
-                            <div class="football-pitch">
-                                <!-- DELANTERAS -->
-                                <div class="pos-slot slot-dc1" data-pos="10">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>DC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-dc2" data-pos="10">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>DC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-dc3" data-pos="10">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>DC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- EXTREMOS / MCO -->
-                                <div class="pos-slot slot-ei" data-pos="11">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>EI</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-mco" data-pos="7">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MCO</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-ed" data-pos="12">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>ED</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- MEDIOCAMPISTAS -->
-                                <div class="pos-slot slot-mi" data-pos="8">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MI</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-mc1" data-pos="5">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-mc2" data-pos="5">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-mc3" data-pos="5">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div> <!-- 🟢 NUEVO MC -->
-                                <div class="pos-slot slot-md" data-pos="9">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MD</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- PIVOTES / MCD (2 MCDs) -->
-                                <div class="pos-slot slot-mcd1" data-pos="6">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MCD</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div> <!-- 🟢 NUEVO MCD 1 -->
-                                <div class="pos-slot slot-mcd2" data-pos="6">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MCD</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div> <!-- 🟢 NUEVO MCD 2 -->
-
-                                <div class="pos-slot slot-mcd3" data-pos="6">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>MCD</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- DEFENSAS -->
-                                <div class="pos-slot slot-li" data-pos="4">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>LI</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-dfc1" data-pos="3">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>DFC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-dfc2" data-pos="3">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>DFC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="pos-slot slot-dfc3" data-pos="3">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>DFC</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div> <!-- 🟢 NUEVO DFC 3 -->
-                                <div class="pos-slot slot-ld" data-pos="2">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <div class="jugadora-text">
-                                            <span>LD</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- PORTERA -->
-                                <div class="pos-slot slot-por" data-pos="1">
-                                    <div class="jugadora">
-                                        <img src="/img/predeterm.png" alt="jugadora-silueta">
-                                        <span class="nacionalidad fi fi-es"></span>
-                                        <div class="jugadora-text">
-                                            <span>POR</span>
-                                            <p>Nombre</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="suplentes"></div>
                     </div>
                 </div>
 
                 <!-- Pestaña 3: JUGADORAS HISTÓRICAS -->
                 <div id="historicas" class="tab-content">
-                    <div id="jugadoras-container" class="container-jugadoras" style="display: none;"></div>
-                    <div id="historicas-placeholder" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-                        <h3 id="historicas-equipo-nombre">--</h3>
-                        <img id="historicas-escudo" src="" alt="Escudo">
-                        <p>Haz clic en una temporada para ver las jugadoras que han estado en el club</p>
-                    </div>
+                    <div class="jugadoras-slider-section" data-slider-container="jugadoras-container">
+                        <div id="jugadoras-container" class="container-jugadoras" style="display: none;"></div>
 
-                    <select id="select-temporadas" class="select-temporadas-mobile"></select>
+                        <div id="historicas-placeholder" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                            <h3 id="historicas-equipo-nombre">--</h3>
+                            <img id="historicas-escudo" src="" alt="Escudo">
+                            <p>Haz clic en una temporada para ver las jugadoras que han estado en el club</p>
+                        </div>
 
-                    <div id="slider-temporadas">
-                        <button id="prev-temporada" class="slider-button">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
-                            </svg>
-                        </button>
-                        <div id="temporadas-container"></div>
-                        <button id="next-temporada" class="slider-button">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
-                            </svg>
-                        </button>
+                        <select id="select-temporadas" class="select-temporadas-mobile"></select>
+
+                        <div class="slider-controls">
+                            <button type="button" class="slider-arrow slider-prev" aria-label="Anterior">&#10094;</button>
+                            <div class="slider-dots"></div>
+                            <button type="button" class="slider-arrow slider-next" aria-label="Siguiente">&#10095;</button>
+                        </div>
+
+                        <div id="slider-temporadas">
+                            <button id="prev-temporada" class="slider-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-left" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
+                                </svg>
+                            </button>
+                            <div id="temporadas-container"></div>
+                            <button id="next-temporada" class="slider-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div> <!-- Cierre del div #resto -->

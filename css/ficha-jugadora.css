@@ -892,6 +892,18 @@ div.bloque-dato a{
     align-items: center !important;
 }
 
+#equipo-nombre{
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#equipo-nombre-texto {
+    max-width: 100%;       /* Obliga al texto a no rebasar el ancho de su tarjeta/padre */
+    white-space: nowrap;   /* Evita que el texto salte de línea */
+    display: inline-block; /* Necesario para que calcule bien los anchos y las animaciones */
+}
+
 
 .trofeo-card{
     display: flex;
