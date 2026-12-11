@@ -640,6 +640,30 @@ export function actualizarCardJugadora(jugadora) {
     }
 }
 
+export function ajustarTextoOscilante(elemento) {
+    setTimeout(() => {
+        if (!elemento || !elemento.parentElement) return;
+
+        // Ancho real que ocupa el texto completo
+        const anchoTexto = elemento.scrollWidth;
+        
+        // Ancho máximo disponible en el contenedor padre
+        const anchoContenedor = elemento.parentElement.clientWidth;
+
+        // Si el texto es más ancho que el espacio disponible de la tarjeta
+        if (anchoTexto > anchoContenedor) {
+            // Calculamos el sobrante exacto + un pequeño margen de seguridad (10px)
+            const exceso = anchoTexto - anchoContenedor + 10;
+            
+            elemento.style.setProperty('--scroll-distance', `-${exceso}px`);
+            elemento.classList.add('texto-oscilante');
+        } else {
+            elemento.classList.remove('texto-oscilante');
+            elemento.style.removeProperty('--scroll-distance');
+        }
+    }, 50);
+}
+
 /*export function displayEquiposMapa(equipos) {
     inicializarMapaEquipos();
 

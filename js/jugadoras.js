@@ -63,6 +63,7 @@ export async function iniciarJugadoras() {
 export async function manejarJugadoras() {
     if (jugadorasOriginal && jugadorasOriginal.length > 0) return jugadorasOriginal.length;
     jugadorasOriginal = await fetchAllJugadoras();
+    jugadorasOriginal.forEach(j => { j.edad = calcularEdad(j.nacimiento); });
     paisesConLiga = await obtenerPaisesConLigas();
     return jugadorasOriginal.length;
 }
@@ -391,6 +392,15 @@ function aplicarFiltros() {
         return isNaN(n) ? null : n;
     };
 
+    const parseAltura = (val) => {
+        if (val === null || val === undefined || val === '') return null;
+        const n = typeof val === 'number'
+            ? val
+            : parseFloat(String(val).replace(',', '.').replace(/[^\d.]/g, ''));
+        if (isNaN(n) || n <= 0) return null;
+        return n < 3 ? Math.round(n * 100) : Math.round(n); // 1.65 -> 165
+    };
+
     // Normalizar IDs
     const idPaisFiltro = filtrosEstado.paisEquipo?.id ?? filtrosEstado.paisEquipo?.id_pais ?? null;
     const idLigaFiltro = filtrosEstado.liga ? (filtrosEstado.liga.id ?? filtrosEstado.liga.id_liga ?? filtrosEstado.liga.liga ?? filtrosEstado.liga.id_competicion ?? null) : null;
@@ -481,14 +491,17 @@ function aplicarFiltros() {
             if (valorMax !== null && valorMercado > valorMax) return false;
 
             // 📐 7. Filtro por Altura (cm)
-            const altura = parseNum(jugadora.altura) ?? 0;
-            if (alturaMin !== null && altura < alturaMin) return false;
-            if (alturaMax !== null && altura > alturaMax) return false;
+            if (alturaMin !== null || alturaMax !== null) {
+                const altura = parseAltura(jugadora.altura);
+                if (altura === null) return false; // sin dato -> no cumple el filtro
+                if (alturaMin !== null && altura < alturaMin) return false;
+                if (alturaMax !== null && altura > alturaMax) return false;
+            }
 
             // 🎂 8. Filtro por Edad
             if (edadMin !== null || edadMax !== null) {
-                const edad = parseNum(jugadora.edad) ?? 0;
-                if (edad === 0) return false;
+                const edad = parseNum(jugadora.edad);
+                if (edad === null || edad === 0) return false;
                 if (edadMin !== null && edad < edadMin) return false;
                 if (edadMax !== null && edad > edadMax) return false;
             }
@@ -762,8 +775,8 @@ function configurarParRango(inputMin, inputMax, absMin, absMax, defaultMin, defa
 
     // 🔴 VALIDACIÓN DEL INPUT MÍNIMO
     inputMin.addEventListener('change', () => {
-        let valMin = Number(inputMin.value);
-        let valMax = Number(inputMax.value);
+        let valMin = inputMin.value.trim() === '' ? defaultMin : Number(inputMin.value);
+        let valMax = inputMax.value.trim() === '' ? defaultMax : Number(inputMax.value);
 
         // Si está vacío o no es un número
         if (inputMin.value.trim() === '' || isNaN(valMin)) {
@@ -782,8 +795,8 @@ function configurarParRango(inputMin, inputMax, absMin, absMax, defaultMin, defa
 
     // 🔵 VALIDACIÓN DEL INPUT MÁXIMO
     inputMax.addEventListener('change', () => {
-        let valMin = Number(inputMin.value);
-        let valMax = Number(inputMax.value);
+        let valMin = inputMin.value.trim() === '' ? defaultMin : Number(inputMin.value);
+        let valMax = inputMax.value.trim() === '' ? defaultMax : Number(inputMax.value);
 
         // Si está vacío o no es un número
         if (inputMax.value.trim() === '' || isNaN(valMax)) {

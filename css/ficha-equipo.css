@@ -2772,11 +2772,6 @@ body.no-scroll {
         height: max-content;
     }
 
-    #jugadoras-actuales-container{
-        gap: 5px;
-        flex-direction: column;
-    }
-
     #jugadoras-actuales-container .jugadora-item, #jugadoras-container .jugadora-item{
         min-height: fit-content;
         min-width: 20% !important;
@@ -2901,18 +2896,4 @@ body.no-scroll {
     }
 
 
-}
-
-@media (max-width: 600px){
-    #jugadoras-actuales-container{
-        flex-direction: column;
-    }
-}
-
-@media (max-width: 500px){
-    #jugadoras-container, #jugadoras-actuales-container{
-        gap: 5px;
-        grid-template-columns: repeat(2, 1fr);
-        max-width: 100%;
-    }
 }
