@@ -4,12 +4,15 @@ import { equiposxliga, handleAutocompleteEquipo, fetchEquipoById } from '/js/api
 import { fetchAllJugadoras, formatearValorMercado, calcularEdad } from '/js/api/jugadora.js';
 import { getDominantColors,  rgbToRgba } from '/js/utils/color-thief.js';
 import { API_BASE_URL } from '/js/config.js';
+import { t, onLangChange, getCountryLabel, getLeagueLabel } from '/js/utils/i18n.js';
 
+let paisesConLigasCache = null;
+let unsubscribeLangLigas = null;
 const containerDisplay = document.getElementById('container-display')
 
-export async function inicializarLigas(){
-
+export async function inicializarLigas() {
     const paisesConLigas = await obtenerPaisesConLigas();
+    paisesConLigasCache = paisesConLigas;
 
     const sectionWiki = document.getElementById('wiki-equipos');
     const container = document.getElementById('container-display');
@@ -32,73 +35,115 @@ export async function inicializarLigas(){
     // ==========================================
     // 2. COMPORTAMIENTO DE APERTURA/CIERRE (DROPDOWNS)
     // ==========================================
-    
-    // Despliegue dropdown Países
-    dropdownBtnPais.onclick = (e) => {
-        e.stopPropagation();
-        dropdownMenuPais.classList.toggle('open');
-    };
+    if (dropdownBtnPais && dropdownMenuPais) {
+        dropdownBtnPais.onclick = (e) => {
+            e.stopPropagation();
+            dropdownMenuPais.classList.toggle('open');
+        };
+    }
 
-    // Un solo listener global limpio para cerrar ambos menús si hacen clic fuera
     document.onclick = () => {
-        dropdownMenuPais.classList.remove('open');
+        dropdownMenuPais?.classList.remove('open');
     };
 
     // ==========================================
     // 3. RENDERIZADO DEL DROPDOWN DE PAÍSES
     // ==========================================
-    dropdownMenuPais.innerHTML = ''; // Limpieza anti-duplicados
+    if (dropdownMenuPais) {
+        dropdownMenuPais.innerHTML = '';
 
-    paisesConLigas.forEach(pais => {
-        const li = document.createElement('li');
-        li.className = 'dropdown-item';
-        li.dataset.id = pais.id_pais;
-        
-        const codigoIso = pais.iso ? pais.iso.toLowerCase() : 'xx';
+        paisesConLigas.forEach((pais) => {
+            const li = document.createElement('li');
+            li.className = 'dropdown-item';
+            li.dataset.id = pais.id_pais;
 
-        li.innerHTML = `
-            <span class="fi fi-${codigoIso}"></span>
-            <span class="pais-name">${pais.nombre}</span>
-        `;
+            const codigoIso = pais.iso ? pais.iso.toLowerCase() : 'xx';
+            const nombrePais = getCountryLabel(pais);
 
-        // Evento interactivo de selección
-        li.addEventListener('click', () => {
-            dropdownBtnPais.dataset.id = pais.iso;
-            selectedTextPais.textContent = pais.nombre;
-            selectedFlagPais.className = `fi fi-${codigoIso}`;
-            
-            dropdownMenuPais.classList.remove('open');
-            
-            const targetPais = document.getElementById(pais.iso);
-            if (targetPais) {
-                // Cálculo de posición relativa dentro del contenedor
-                const containerTop = container.getBoundingClientRect().top;
-                const targetTop = targetPais.getBoundingClientRect().top;
-                const targetPosition = targetTop - containerTop + container.scrollTop;
+            li.innerHTML = `
+                <span class="fi fi-${codigoIso}"></span>
+                <span class="pais-name">${nombrePais}</span>
+            `;
 
-                container.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
+            li.addEventListener('click', () => {
+                if (dropdownBtnPais) dropdownBtnPais.dataset.id = pais.iso;
+                if (selectedTextPais) selectedTextPais.textContent = getCountryLabel(pais);
+                if (selectedFlagPais) selectedFlagPais.className = `fi fi-${codigoIso}`;
+
+                dropdownMenuPais.classList.remove('open');
+
+                const targetPais = document.getElementById(pais.iso);
+                if (targetPais && container) {
+                    const containerTop = container.getBoundingClientRect().top;
+                    const targetTop = targetPais.getBoundingClientRect().top;
+                    const targetPosition = targetTop - containerTop + container.scrollTop;
+
+                    container.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+
+            dropdownMenuPais.appendChild(li);
         });
+    }
 
-        dropdownMenuPais.appendChild(li);
+    sectionWiki?.classList.add('equipos');
+    cabecera?.classList.add('equipos');
+    cabeceraLigas?.classList.add('active');
+
+    // País por defecto (España, ID: 1)
+    const paisPorDefecto = paisesConLigas.find((p) => Number(p.id_pais) === 1);
+
+    if (paisPorDefecto) {
+        if (dropdownBtnPais) dropdownBtnPais.dataset.id = paisPorDefecto.id_pais;
+        if (selectedTextPais) selectedTextPais.textContent = getCountryLabel(paisPorDefecto);
+        if (selectedFlagPais) {
+            selectedFlagPais.className = `fi fi-${(paisPorDefecto.iso || 'xx').toLowerCase()}`;
+        }
+    }
+
+    // Evita registrar listeners duplicados si inicializarLigas se vuelve a invocar
+    if (unsubscribeLangLigas) unsubscribeLangLigas();
+    unsubscribeLangLigas = onLangChange(refrescarIdiomaLigas);
+    refrescarIdiomaLigas();
+}
+
+function refrescarIdiomaLigas() {
+    if (!paisesConLigasCache) return;
+
+    const dropdownBtnPais = document.getElementById('dropdown-pais-btn');
+    const selectedTextPais = document.getElementById('selected-text');
+
+    document.querySelectorAll('#dropdown-pais-list .dropdown-item').forEach((li) => {
+        const pais = paisesConLigasCache.find((p) => String(p.id_pais) === String(li.dataset.id));
+        const span = li.querySelector('.pais-name');
+        if (pais && span) span.textContent = getCountryLabel(pais);
     });
 
-    sectionWiki.classList.add('equipos');
-    cabecera.classList.add('equipos');
-    cabeceraLigas.classList.add('active');
-    
-    // 1. Buscamos España (ID: 1) dentro de los datos que devolvió la caché/API
-    const paisPorDefecto = paisesConLigas.find(p => Number(p.id_pais) === 1);
-    
-    if (paisPorDefecto) {
-        // 2. Forzamos a la maqueta visual a pintar España y su bandera de inicio
-        dropdownBtnPais.dataset.id = paisPorDefecto.id_pais;
-        selectedTextPais.textContent = paisPorDefecto.nombre;
-        selectedFlagPais.className = `fi fi-${(paisPorDefecto.iso || 'xx').toLowerCase()}`;
+    document.querySelectorAll('.container-pais').forEach((box) => {
+        const pais = paisesConLigasCache.find((p) => p.iso === box.id);
+        const span = box.querySelector('.liga-name');
+        if (pais && span) span.textContent = getCountryLabel(pais);
+    });
+
+    if (dropdownBtnPais && selectedTextPais) {
+        const idActual = dropdownBtnPais.dataset.id;
+        const paisActual = paisesConLigasCache.find(
+            (p) => String(p.id_pais) === String(idActual) || String(p.iso) === String(idActual)
+        );
+        if (paisActual) {
+            selectedTextPais.textContent = getCountryLabel(paisActual);
+        }
     }
+
+    document.querySelectorAll('.liga-item img').forEach((img) => {
+        const nombre = img.dataset.leagueName;
+        img.alt = nombre
+            ? t('leagues.logo_alt', { league: nombre })
+            : t('leagues.default_logo_alt');
+    });
 }
 
 export function displayPaises(data) {

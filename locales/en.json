@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "title": "FutfemWiki",
+    "description": "Search for your favourite team or player and discover their history, achievements and curious facts on our women's football database."
+  },
+  "hero": {
+    "subtitle": "Welcome to FutFemWiki! Discover, analize and explore our women's football database."
+  },
+  "sections": {
+    "players_title": "PLAYERS",
+    "players_subtitle": "Discover more about your favourite players!",
+    "players_cta": "Explore Players",
+    "teams_title": "TEAMS",
+    "teams_subtitle": "Discover more about the teams!",
+    "teams_cta": "Explore Teams"
+  },
+  "menu": {
+    "home": "Home",
+    "players": "Players",
+    "teams": "Teams",
+    "info": "Info",
+    "squad": "Squad",
+    "historic": "Historic",
+    "career": "Career",
+    "teammates": "Teammates"
+  },
+  "marquee": {
+    "player_alt": "Player",
+    "team_alt": "Team"
+  },
+
+  "players": {
+    "filters": {
+      "positions_label": "Positions",
+      "name_label": "Name",
+      "country_label": "Country/Region",
+      "age_label": "Age",
+      "league_label": "League",
+      "team_label": "Team",
+      "value_label": "Market value",
+      "height_label_imperial": "Height (ft)",
+      "all_countries": "All countries",
+      "all_leagues": "All leagues",
+      "all_teams": "All clubs",
+      "player_placeholder": "Add name...",
+      "country_placeholder": "Add country..."
+    }
+  },
+
+  "pagination": { "page_of": "Page {{current}} / {{total}}" },
+
+  "player": {
+    "age": "Age",
+    "birth": "Birthdate",
+    "team": "Team",
+    "country": "Country/Region",
+    "market_value": "Market value",
+    "height": "Height",
+    "foot": "Foot",
+    "status": "Status",
+    "no_team_trophies": "No trophies with this club" 
+  },
+  
+  "leagues": {
+    "select_title": "Team Selection",
+    "error_prefix": "Error: {{message}}",
+    "fetch_error": "Error fetching leagues",
+    "fetch_country_error": "Error loading leagues for {{country}}:",
+    "logo_alt": "{{league}} logo",
+    "default_logo_alt": "League logo",
+    "countries": {
+      "1": "Spain",
+      "2": "England",
+      "3": "Norway",
+      "4": "France",
+      "5": "Ukraine",
+      "6": "Italy",
+      "7": "Netherlands",
+      "8": "Switzerland",
+      "9": "Serbia",
+      "10": "Georgia",
+      "11": "Romania",
+      "12": "North Macedonia",
+      "13": "Montenegro",
+      "14": "Poland",
+      "15": "Germany",
+      "16": "Sweden",
+      "17": "Denmark",
+      "18": "United States",
+      "19": "Paraguay",
+      "20": "Uruguay",
+      "21": "Mexico",
+      "22": "Venezuela",
+      "23": "Canada",
+      "24": "Guatemala",
+      "25": "Chile",
+      "26": "Colombia",
+      "27": "Brazil",
+      "28": "Argentina",
+      "29": "Costa Rica",
+      "30": "Morocco",
+      "31": "Zambia",
+      "32": "Cameroon",
+      "33": "Ivory Coast",
+      "34": "Ghana",
+      "35": "Namibia",
+      "36": "Nigeria",
+      "37": "South Korea",
+      "38": "Japan",
+      "39": "Australia",
+      "40": "Russia",
+      "41": "Portugal",
+      "42": "Jamaica",
+      "43": "Scotland",
+      "44": "Slovakia",
+      "45": "Czech Republic",
+      "46": "Austria",
+      "47": "Iceland",
+      "48": "Belgium",
+      "49": "Finland",
+      "50": "World",
+      "51": "Ecuador",
+      "52": "Suriname",
+      "53": "Bosnia and Herzegovina",
+      "54": "Kosovo",
+      "55": "Equatorial Guinea",
+      "56": "Gambia",
+      "57": "Ireland",
+      "58": "China",
+      "59": "Puerto Rico",
+      "60": "Andorra",
+      "61": "Mali",
+      "62": "Europe",
+      "63": "Hungary",
+      "64": "Turkey",
+      "65": "Saudi Arabia",
+      "66": "Wales",
+      "67": "Bulgaria",
+      "68": "Peru",
+      "69": "Haiti",
+      "70": "New Zealand",
+      "71": "Lithuania",
+      "72": "Malawi"
+    },
+    "names": {}
+  
+    },
+
+    "team": {
+        "historic_placeholder": "Select a season to see its players",
+        "league": "League",
+        "foundation": "Foundation",
+        "value": "Value",
+        "stadium": "Stadium",
+        "stadium_location": "Location",
+        "highlighted_players": "Highlighted Players",
+        "trophies": "Trophies",
+        "featured": {
+          "most_expensive": "MOST EXPENSIVE",
+          "youngest": "YOUNGEST",
+          "oldest": "OLDEST",
+          "tallest": "HIGHEST",
+          "years_old": "{{age}} years"
+        }
+    },
+  
+  "positions": {
+    "1": { "abbr": "GK", "name": "Goalkeeper" },
+    "2": { "abbr": "RB", "name": "Right-Back" },
+    "3": { "abbr": "CB", "name": "Center-Back" },
+    "4": { "abbr": "LB", "name": "Left-Back" },
+    "5": { "abbr": "CM", "name": "Central Midfielder" },
+    "6": { "abbr": "CDM", "name": "Defensive Midfielder" },
+    "7": { "abbr": "CAM", "name": "Attacking Midfielder" },
+    "8": { "abbr": "LM", "name": "Left Midfielder" },
+    "9": { "abbr": "RM", "name": "Right Midfielder" },
+    "10": { "abbr": "ST", "name": "Striker" },
+    "11": { "abbr": "LW", "name": "Left Winger" },
+    "12": { "abbr": "RW", "name": "Right Winger" },
+    "13": { "abbr": "GK", "name": "Goalkeeper" }
+  }
+}

@@ -1,4 +1,15 @@
 import { API_BASE_URL } from '../config.js';
+import { t, onLangChange } from '/js/utils/i18n.js';
+
+
+async function fetchJson(url, options = {}) {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    return response.json();
+}
+
 
 export async function handleAutocompletePosicion(event) {
     const input = event.target;
@@ -75,4 +86,41 @@ export async function handleAutocompletePosicion(event) {
             console.error('Error al buscar la posicion:', error);
         }
     }
+}
+
+export async function posicionesAll() {
+    try {
+        const data = await fetchJson(`${API_BASE_URL}/api/posicionesall`);
+        const lista = data.success ?? null;
+        if (!Array.isArray(lista)) return lista;
+
+        return [...lista].sort((a, b) => {
+            const idA = Number(a.id ?? a.id_posicion ?? 0);
+            const idB = Number(b.id ?? b.id_posicion ?? 0);
+            return idB - idA;
+        });
+    } catch (error) {
+        console.error('Error al obtener los datos:', error);
+        return null;
+    }
+}
+
+
+export function obtenerTextoPosicion(pos) {
+    const id = Number(pos?.id ?? pos?.id_posicion);
+    const abbrKey = `positions.${id}.abbr`;
+    const nameKey = `positions.${id}.name`;
+
+    const abbrTraducida = id ? t(abbrKey) : abbrKey;
+    const nameTraducido = id ? t(nameKey) : nameKey;
+
+    const sigla = (abbrTraducida && abbrTraducida !== abbrKey)
+        ? abbrTraducida
+        : (pos?.abreviatura || pos?.siglas || pos?.abrev || pos?.nombre || 'POS');
+
+    const nombre = (nameTraducido && nameTraducido !== nameKey)
+        ? nameTraducido
+        : (pos?.nombre || pos?.abrev || sigla);
+
+    return { sigla, nombre };
 }

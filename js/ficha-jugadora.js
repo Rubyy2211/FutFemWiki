@@ -1,8 +1,11 @@
 import {calcularEdad, fetchJugadoraTrayectoriaById, fetchJugadoraPalmaresById, cargarJugadoraDatos, fetchJugadoraCompanyerasById, formatearValorMercado} from '/js/api/jugadora.js'; 
-import {fetchEquipoById} from '/js/api/equipos.js';
-import { actualizarCardJugadora } from '/js/wiki.js';    
+import { obtenerTextoPosicion } from '/js/api/posiciones.js';
+import { actualizarCardJugadora, ajustarTextoOscilante } from '/js/wiki.js';    
+import { t, onLangChange, esperarIdiomaListo, usaSistemaImperial, cmAPiesPulgadas, piesPulgadasACm, getCountryLabel } from '/js/utils/i18n.js';
 
 let trayectorias, palmares, jugadora, companyeras;
+let unsubscribeLangFicha = null;
+
 // Variable global o superior para guardar las compañeras
 let todasLasCompanyeras = [];
 const edad = document.getElementById('edad');
@@ -17,14 +20,95 @@ const campo = document.getElementById('campo');
 const nombreCompleto = document.getElementById('nombre-completo');
 
 // si el width de la pantalla es menor a 768px, quitamos la clase vertical al campo
+function renderPosiciones(posiciones = []) {
+    if (!Array.isArray(posiciones) || posiciones.length === 0) return;
+
+    const contenedor = document.getElementById('posicion');
+    const spanPrincipal = document.getElementById('span-posicion');
+    contenedor.innerHTML = '';
+
+    posiciones.forEach((pos, i) => {
+        const abbr = pos.abreviatura_original || pos.abreviatura
+            || pos.nombre?.substring(0, 3).toUpperCase() || 'N/A';
+        const { sigla, nombre } = obtenerTextoPosicion(pos, abbr, pos.nombre || abbr);
+
+        const span = document.createElement('span');
+        span.textContent = sigla;
+        span.title = nombre;
+        const clase = pos.abreviatura_original || pos.abreviatura;
+        if (clase) span.classList.add(`pos-${clase}`);
+        contenedor.appendChild(span);
+
+        if (i === 0 && spanPrincipal) {
+            spanPrincipal.textContent = sigla;
+            spanPrincipal.title = nombre;
+        }
+    });
+
+    // Cartas de trayectoria (posición principal)
+    const pos0 = posiciones[0];
+    const abbr0 = pos0.abreviatura_original || pos0.abreviatura
+        || pos0.nombre?.substring(0, 3).toUpperCase() || 'N/A';
+    const { sigla: sigla0, nombre: nombre0 } = obtenerTextoPosicion(pos0, abbr0, pos0.nombre || abbr0);
+
+    document.querySelectorAll('#mostrador-tarjetas .tarjeta-jugadora .equipo-pais p').forEach((p) => {
+        p.textContent = sigla0;
+        p.title = nombre0;
+    });
+}
+
+function extraerAlturaCm(jugadora) {
+    const raw = jugadora?.altura_raw ?? jugadora?.altura;
+    if (raw == null || raw === '') return null;
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+    const str = String(raw).trim();
+    if (str.includes("'")) return piesPulgadasACm(str);
+    const num = Number(str.replace(',', '.').replace(/[^\d.]/g, ''));
+    return Number.isFinite(num) && num > 0 ? (num < 3 ? Math.round(num * 100) : Math.round(num)) : null;
+}
+
+function renderAlturaFicha(jugadora) {
+    const cm = extraerAlturaCm(jugadora);
+    const texto = cm != null
+        ? (usaSistemaImperial() ? cmAPiesPulgadas(cm) : `${cm} cm`)
+        : (jugadora?.altura ?? '');
+
+    const elAltura = document.getElementById('altura');
+    const elAlturaDatos = document.getElementById('altura-datos');
+    if (elAltura) elAltura.textContent = texto;
+    if (elAlturaDatos) elAlturaDatos.textContent = texto;
+}
+
+function renderNacionalidadFicha(jugadora) {
+    const elTexto = document.getElementById('nacionalidad-nombre-texto');
+    if (!elTexto || !jugadora) return;
+
+    const pais = jugadora.nacionalidad || jugadora.Nacionalidad || {};
+    const id = pais.id ?? pais.id_pais ?? jugadora.nacionalidades_ids?.[0] ?? jugadora.pais_id ?? jugadora.id_pais;
+    const nombreBase = pais.nombre ?? jugadora.nacionalidades_nombres?.[0] ?? jugadora.pais_nombre ?? jugadora.pais ?? 'Desconocida';
+
+    const traducido = id != null ? getCountryLabel({ id, nombre: nombreBase }) : nombreBase;
+    elTexto.textContent = traducido || nombreBase;
+}
 
 export async function cargarFichaJugadora(id_jugadora) {
+
+    // 1. Suscribirse ANTES de cualquier await, para no perder el aviso de idioma
+    unsubscribeLangFicha?.();
+    unsubscribeLangFicha = onLangChange(() => renderPosiciones(jugadora?.Posiciones));
+
+    // 2. Datos e idioma en paralelo, y no se pinta hasta tener ambos
+    const idiomaListo = esperarIdiomaListo();
     [jugadora, trayectorias] = await Promise.all([
         cargarJugadoraDatos(id_jugadora),
-        fetchJugadoraTrayectoriaById(id_jugadora)
-    ]);   
+        fetchJugadoraTrayectoriaById(id_jugadora),
+    ]);
+    await idiomaListo;
 
     actualizarCardJugadora(jugadora);
+    renderPosiciones(jugadora.Posiciones);  
+    renderAlturaFicha(jugadora);
+    renderNacionalidadFicha(jugadora);
 
     const ultimo = trayectorias.at(-1);
     const posiciones = jugadora.Posiciones.map(pos => pos.abreviatura || pos.nombre.substring(0, 3).toUpperCase());
@@ -33,13 +117,13 @@ export async function cargarFichaJugadora(id_jugadora) {
     const posPrincipal = jugadora.Posiciones[0];
 
     if (posPrincipal) {
-        const slotsPrincipales = document.querySelectorAll(
-            `.pos-slot[data-pos="${posPrincipal.id}"]`
-        );
-
-        slotsPrincipales.forEach(slot => {
-            slot.classList.add('pos-principal');
-        });
+        const fallbackAbbr = posPrincipal.abreviatura || posPrincipal.nombre?.substring(0, 3).toUpperCase() || 'N/A';
+        const { sigla, nombre } = obtenerTextoPosicion(posPrincipal, fallbackAbbr, posPrincipal.nombre || fallbackAbbr);
+        const spanPrincipal = document.getElementById('span-posicion');
+        if (spanPrincipal) {
+            spanPrincipal.textContent = sigla;
+            spanPrincipal.title = nombre;
+        }
     }
 
     // Posiciones secundarias: colorear TODOS los slots correspondientes
@@ -60,9 +144,7 @@ export async function cargarFichaJugadora(id_jugadora) {
     document.getElementById('jugadora-imagen').src = jugadora.imagen
     document.getElementById('nacimiento').textContent = jugadora.Nacimiento + ' (' + calcularEdad(jugadora.Nacimiento) + ')'
     document.getElementById('nacimiento-datos').textContent = jugadora.Nacimiento + ' (' + calcularEdad(jugadora.Nacimiento) + ')'
-    document.getElementById('altura').textContent = jugadora.altura + ' cm'
-    document.getElementById('span-posicion').textContent = jugadora.Posiciones[0].abreviatura
-    document.getElementById('altura-datos').textContent = jugadora.altura + ' cm'
+    //document.getElementById('span-posicion').textContent = jugadora.Posiciones[0].abreviatura
     document.getElementById('pie-img').src = '/img/'+jugadora.pie+'.webp'
     document.getElementById('pie-img').style.maxHeight = '50px' ;
     document.getElementById('valor').textContent = formatearValorMercado(jugadora.Valor)
@@ -88,13 +170,41 @@ export async function cargarFichaJugadora(id_jugadora) {
 
     //edad.textContent = jugadora.Nacimiento + '(' + calcularEdad(jugadora.Nacimiento) + ')';
     
-    jugadora.Posiciones.forEach(pos => {
-        const abrev = pos.abreviatura || pos.nombre.substring(0, 3).toUpperCase();
+    posicion.innerHTML = ''; // Evita duplicados si recargas otra jugadora
+    jugadora.Posiciones.forEach((pos) => {
+        const id = pos.id ?? pos.id_posicion;
+        const fallbackAbbr = pos.abreviatura || pos.nombre?.substring(0, 3).toUpperCase() || 'N/A';
+        const fallbackName = pos.nombre || fallbackAbbr;
+        const { sigla, nombre } = obtenerTextoPosicion(pos, fallbackAbbr, fallbackName);
+
         const span = document.createElement('span');
-        span.textContent = abrev;
-        span.classList.add('pos-'+pos.abreviatura);
+        span.textContent = sigla;
+        span.title = nombre;
+        if (id != null) span.dataset.posId = String(id);
+        span.dataset.fallbackAbbr = fallbackAbbr;
+        span.dataset.fallbackName = fallbackName;
+        if (pos.abreviatura) span.classList.add(`pos-${pos.abreviatura}`);
         posicion.appendChild(span);
     });
+
+    console.log('DEBUG POS:', {
+        lang: localStorage.getItem('futfemwiki_lang'),
+        pos0: jugadora.Posiciones?.[0],
+        tDirecto: t?.(`positions.${jugadora.Posiciones?.[0]?.id}.abbr`),
+        helper: obtenerTextoPosicion(jugadora.Posiciones?.[0])
+    });
+
+    renderPosiciones(jugadora.Posiciones);
+
+    onLangChange((lang) => {
+        renderPosiciones(jugadora?.Posiciones);
+        renderAlturaFicha(jugadora);
+        renderNacionalidadFicha(jugadora);
+        actualizarCardJugadora(jugadora);
+    });
+
+
+
     // 1. Limpiamos el contenido previo (por si cambias de jugadora)
     contenedorPais.innerHTML = ''; 
     contenedorPais2.innerHTML = ''; 
@@ -130,9 +240,7 @@ export async function cargarFichaJugadora(id_jugadora) {
                 bandera.style.boxShadow = '0 1px 3px rgba(0,0,0,0.2)';
             }
 
-            console.log(jugadora)
-
-            nacionalidadNombreTexto.textContent = jugadora.nacionalidad.nombre || jugadora.Nacionalidad?.nombre || 'Desconocida';
+            renderNacionalidadFicha(jugadora);
 
             // Añadimos la bandera al contenedor principal
             contenedorPais2.appendChild(bandera2);
@@ -210,7 +318,7 @@ async function cargarTrayectorias(jugadora, trayectorias, palmaresPromise) {
     const nombreLink = document.querySelector('#equipo-nombre a');
     const escudoEquipo = document.getElementById('escudo-equipo');
     const escudoNombre = document.getElementById('equipo-nombre-texto');
-    console.log('Trayectorias cargadas:', trayectorias);
+
     if (trayectorias[trayectorias.length - 1].equipo_actual) {
         escudoEquipo.src = (trayectorias[trayectorias.length - 1]?.escudo || '/img/equipo-predeterm.svg') ;
         escudoEquipo.alt = trayectorias[trayectorias.length - 1]?.nombre || '';
@@ -218,7 +326,13 @@ async function cargarTrayectorias(jugadora, trayectorias, palmaresPromise) {
         escudoNombre.textContent = trayectorias[trayectorias.length - 1]?.nombre || '';
         document.documentElement.style.setProperty('--equipo-color', trayectorias[trayectorias.length - 1]?.color || 'var(--color-primario)');
         mostrador.innerHTML = ''; // Limpiar
+
         nombreLink.href = `/equipo_ficha.html?id=${trayectorias[trayectorias.length - 1].equipo}&slug=${trayectorias[trayectorias.length - 1].slug}`;
+
+        requestAnimationFrame(() => {
+            ajustarTextoOscilante(nombre);
+        });
+        
     }else{
         escudoEquipo.src = '/img/equipo-predeterm.svg';
         escudoEquipo.alt = 'Sin equipo';
@@ -280,12 +394,19 @@ async function cargarTrayectorias(jugadora, trayectorias, palmaresPromise) {
         const iso = jugadora.pais_iso && jugadora.pais_iso.length > 0 ? jugadora.pais_iso[0] : 'xx';
         const anyos = trayectoria.fecha_inicio ? (trayectoria.fecha_inicio.substring(0, 4) + (trayectoria.fecha_fin ? ' - ' + trayectoria.fecha_fin.substring(0, 4) : ' - Act.')) : '';
 
+        const pos0 = jugadora.Posiciones?.[0];
+        const abbr0 = pos0?.abreviatura_original || pos0?.abreviatura
+            || pos0?.nombre?.substring(0, 3).toUpperCase() || 'POS';
+        const { sigla: sigla0, nombre: nombre0 } = pos0
+            ? obtenerTextoPosicion(pos0, abbr0, pos0.nombre || abbr0)
+            : { sigla: abbr0, nombre: abbr0 };
+
         front.innerHTML = `
             <img class="imagen-jugadora" src="${imgSrc}" alt="${jugadora.nombre_completo} - ${trayectoria.equipo.nombre}" width="300" height="400" style="width: 100%; height: auto; object-fit: cover;" fetchpriority="high" loading="eager">
             <p class="nombre">${jugadora.nombre_completo}</p>
             <div class="detalles">
                 <div class="equipo-pais">
-                    <p>${jugadora.Posiciones[0].abreviatura}</p>
+                    <p title="${nombre0}">${sigla0}</p>
                     <img src="${trayectoria.escudo}" alt="${trayectoria.equipo.nombre}" title="${trayectoria.equipo.nombre}">
                     <span class="fi fi-${iso}" style="font-size: large;"></span>
                 </div>
@@ -331,6 +452,10 @@ async function cargarTrayectorias(jugadora, trayectorias, palmaresPromise) {
     });
     
     mostrador.appendChild(fragment);
+
+    onLangChange(() => {
+        renderPosiciones(jugadora.Posiciones);
+    });
 }
 
 async function cargarCompanyeras(equipoId) {
@@ -400,7 +525,7 @@ function displayPalmares(palmares, equipoId) {
     // Filtrar palmarés por equipo
     const palmaresEquipo = palmares.equipo[equipoId] || [];
     if (palmaresEquipo.length === 0) {
-        contenedor.innerHTML = `<p class="sin-palmares">Sin palmarés en este equipo</p>`;
+        contenedor.innerHTML = `<p class="sin-palmares" data-i18n="player.no_team_trophies">${t('player.no_team_trophies')}</p>`;
         return;
     }
     // Agrupar trofeos por ID y juntar temporadas

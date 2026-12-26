@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "FutfemWiki",
+    "description": "Busca tu equipo o jugadora favorita y descubre su historia, logros y datos curiosos en nuestra wiki de fútbol femenino."
+  },
+  "hero": {
+    "subtitle": "¡Bienvenid@ a FutFemWiki! Descubre, analiza y explora la base de datos del fútbol femenino."
+  },
+  "sections": {
+    "players_title": "JUGADORAS",
+    "players_subtitle": "¡Descubre más sobre tus jugadoras favoritas!",
+    "players_cta": "Explorar Jugadoras",
+    "teams_title": "EQUIPOS",
+    "teams_subtitle": "¡Descubre más sobre los equipos!",
+    "teams_cta": "Explorar Equipos"
+  },
+  "menu": {
+    "home": "Inicio",
+    "players": "Jugadoras",
+    "teams": "Equipos",
+    "info": "Info",
+    "squad": "Plantilla",
+    "historic": "Históricas",
+    "career": "Trayectoria",
+    "teammates": "Compañeras"
+  },
+  "marquee": {
+    "player_alt": "Jugadora",
+    "team_alt": "Equipo"
+  },
+  "players": {
+    "filters": {
+      "positions_label": "Posiciones",
+      "name_label": "Nombre",
+      "country_label": "País/Región",
+      "age_label": "Edad",
+      "league_label": "Liga",
+      "team_label": "Club",
+      "value_label": "Valor de mercad (€)",
+      "height_label": "Altura",
+      "all_countries": "Todos los paises",
+      "all_leagues": "Todas las ligas",
+      "all_teams": "Todos los equipos",
+      "player_placeholder": "Añadir nombre...",
+      "country_placeholder": "Añadir país..."
+    }
+  },
+  "pagination": { "page_of": "Página {{current}} / {{total}}" },
+  "player": {
+    "age": "Edad",
+    "birth": "Nacimiento",
+    "team": "Equipo",
+    "country": "País/Región",
+    "market_value": "Valor de Mercado",
+    "height": "Altura (cm)",
+    "foot": "Pie",
+    "status": "Estado",
+    "no_team_trophies": "Sin palmarés en este equipo" 
+  },
+  "leagues": {
+    "select_title": "Selección de equipo",
+    "error_prefix": "Error: {{message}}",
+    "fetch_error": "Error al obtener las ligas",
+    "fetch_country_error": "Error cargando ligas de {{country}}:",
+    "logo_alt": "Logo de {{league}}",
+    "default_logo_alt": "Logo de liga",
+    "countries": {},
+    "names": {}
+  },
+
+  "team": {
+        "historic_placeholder": "Selecciona una temporada para ver sus jugadoras",
+        "league": "Liga",
+        "foundation": "Fundación",
+        "value": "Valor",
+        "stadium": "Estadio",
+        "stadium_location": "Ubicación",
+        "highlighted_players": "Jugadoras Destacadas",
+        "trophies": "Palmarés",
+        "featured": {
+          "most_expensive": "MÁS CARA",
+          "youngest": "MÁS JOVEN",
+          "oldest": "MÁS MAYOR",
+          "tallest": "MÁS ALTA",
+          "years_old": "{{age}} años"
+        }
+    },
+
+  "positions": {
+    "1": { "abbr": "POR", "name": "Portera" },
+    "2": { "abbr": "LD", "name": "Lateral derecha" },
+    "3": { "abbr": "DFC", "name": "Defensa central" },
+    "4": { "abbr": "LI", "name": "Lateral izquierda" },
+    "5": { "abbr": "MC", "name": "Centrocampista" },
+    "6": { "abbr": "MCD", "name": "Centrocampista defensiva" },
+    "7": { "abbr": "MCO", "name": "Mediapunta" },
+    "8": { "abbr": "MI", "name": "Interior izquierda" },
+    "9": { "abbr": "MD", "name": "Interior derecha" },
+    "10": { "abbr": "DC", "name": "Delantera centro" },
+    "11": { "abbr": "EI", "name": "Extremo izquierda" },
+    "12": { "abbr": "ED", "name": "Extremo derecha" },
+    "13": { "abbr": "POR", "name": "Portera" }
+  }
+}

@@ -239,6 +239,18 @@ body #wiki-equipos #wiki-container #cabecera-jugadora #filtros>div.filtro-group{
     border-color: transparent;
 }
 
+#filtro-estado{
+        height: fit-content;
+        display: none !important;
+    }
+
+.filtro-group .inputs-rango--altura .input-stepper{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content:center;
+}
+
 .tags-input-wrapper {
     display: flex;
     flex-wrap: wrap;
@@ -562,6 +574,91 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
     gap: 12px;
 }
 
+.filtro-header-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.toggle-posiciones-btn {
+    display: none; /* Solo en móvil */
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.15s ease;
+}
+
+.posiciones-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.posicion-chip {
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    width: 100% !important;
+    height: 100% !important;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.posicion-chip:hover:not(:disabled) {
+    border-color: var(--color-secundario, #ff007a);
+}
+
+.posicion-chip.active {
+    background: var(--color-secundario, #ff007a);
+    border-color: var(--color-secundario, #ff007a);
+    color: #fff;
+}
+
+.posicion-chip:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.posicion-chip[data-id="13"] {
+    display: none;
+}
+
+/* Móvil: plegado por defecto, desplegable manteniendo el grid */
+@media (max-width: 767px) {
+    .toggle-posiciones-btn {
+        display: inline-flex;
+    }
+
+    #filtro-posicion:not(.is-open) .posiciones-grid {
+        display: none;
+    }
+
+    #filtro-posicion.is-open .toggle-posiciones-btn .toggle-icon {
+        transform: rotate(180deg);
+    }
+
+    #filtro-posicion{
+        max-height: fit-content !important;
+        flex-direction: column !important;
+    }
+
+    #filtro-posicion label{
+        display: block !important;
+    }
+}
+
 .stepper-item label {
     display: block;
     text-align: center;
@@ -833,7 +930,7 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
         gap: 5px !important;
         /*padding: 20px 16px 80px 16px; /* Espacio inferior para scroll cómodo */
         padding-inline: 16px;
-        padding-top: 10dvh;
+        padding-top: 5dvh;
         
         /* Fondo con blur glassmorphism */
         transition: right 0.3s ease-in-out;
@@ -938,7 +1035,7 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
         align-items: center;
         justify-content: space-between;
         width: 100%;
-        margin-top: 4px;
+        /*margin-top: 4px;*/
     }
 
     .stepper-display {
@@ -959,7 +1056,7 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
     }
 
     #filtro-edad{
-        order: -3;
+        order: 0;
         height: fit-content;
     }
 
@@ -968,7 +1065,7 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
     }
 
     #filtro-valor{
-        order: -2;
+        order: 2;
         height: fit-content;
     }
 
@@ -977,12 +1074,28 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
     }
 
     #filtro-altura{
-        order: -1;
+        order: 1;
         height: fit-content;
+        max-height: fit-content !important;
+        flex-direction: column !important;
+    }
+
+    #filtro-altura button{
+        width: fit-content !important;
+        height: fit-content !important;
     }
 
     #filtro-altura label{
         display: block;
+    }
+
+    #filtro-valor{
+        flex-direction: column !important;
+        max-height: fit-content !important;
+    }
+
+    #filtro-valor .inputs-rango{
+        width: 100%;
     }
 
     #filtro-estado{
@@ -995,27 +1108,32 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
     }
 
     #filtro-nombre{
-        order: 4;
+        order: -3;
     }
 
     #filtro-posicion{
-        order: 1;
+        order: 0;
     }
 
     #filtro-pais{
-        order: 2;
+        order: -2;
     }
 
     .filtro-cascada-container{
-        order: 3;
+        order: -1;
         flex-direction: column !important;
         max-height: fit-content !important;
+    }
+
+    .filtro-cascada-container button{
+        height: fit-content !important;
     }
 
     .filtros-header-mobile{
         order: 5;
         border: none;
         justify-content: center;
+        margin-bottom: 0 !important;
     }
 }
 

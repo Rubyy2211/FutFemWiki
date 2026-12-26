@@ -3,6 +3,7 @@ import { fetchEquipoById ,jugadorasxTemporadaYEquipo, fetchMultiplesEquiposPalma
 import { calcularEdad } from '/js/api/jugadora.js';
 import { crearAlineacion, ponerJugadoraEnField, limpiarCampoYSuplentes } from "/js/utils/campo-futbol.js";
 import { renderSlider } from "/js/utils/slider.js";
+import { t, onLangChange } from '/js/utils/i18n.js';
 
 const divPalmares = document.getElementById('palmares');
 const historicasPlaceholder =  document.getElementById('historicas-placeholder');
@@ -177,32 +178,36 @@ function obtenerJugadorasDestacadas(jugadoras) {
 // 3. COMPONENTES DEL DOM (CONSTRUCTORES)
 // ==========================================
 
-function crearCardDestacada(jugadora, etiqueta) {
+function crearCardDestacada(jugadora, tipo) {
+    if (!jugadora) return document.createDocumentFragment();
+
     const cardContainer = document.createElement('div');
-    const nombreCompleto = jugadora.nombre_completo || 'Desconocida';
-    const slugNombre = (jugadora.nombre_completo || jugadora.nombre).toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
-    
-    // Contenedor principal
+    const nombreCompleto = jugadora.nombre_completo || t('ui.unknown_player');
+    const slugNombre = (jugadora.nombre_completo || jugadora.nombre || '')
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9\-]/g, '');
+
     cardContainer.className = 'destacada-card-container';
+    cardContainer.dataset.featuredType = tipo; // clave interna para refrescar idioma
     Object.assign(cardContainer.style, {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         flex: '1'
     });
-    
-    // 1. 🏷️ ETIQUETA (Fuera de la card, arriba)
+
+    // 1. Etiqueta superior
     const badge = document.createElement('span');
     badge.className = 'badge-destacada';
-    badge.textContent = etiqueta;
+    badge.textContent = t(`team.featured.${tipo}`);
     badge.style.textWrap = 'nowrap';
     badge.style.fontSize = '0.8em';
 
-    // 2. 🃏 CARD CENTRAL (Contiene imagen y nombre)
+    // 2. Card central
     const card = document.createElement('div');
     card.style.setProperty('--equipo-color', jugadora.equipo.color);
-    card.className = 'jugadora-item destacada-card visible'; 
-
+    card.className = 'jugadora-item destacada-card visible';
     card.style.background = `radial-gradient(
         farthest-corner at left bottom,
         color-mix(in srgb, var(--color-secundario) 80%, black) 0%,
@@ -220,44 +225,42 @@ function crearCardDestacada(jugadora, etiqueta) {
     const pNombre = document.createElement('p');
     const pApellido = document.createElement('p');
     pNombre.className = 'jugadora-nombre';
-    pNombre.textContent = nombreCompleto.split(' ')[0] || ''; 
+    pNombre.textContent = nombreCompleto.split(' ')[0] || '';
     pApellido.className = 'jugadora-apellido';
     pApellido.textContent = nombreCompleto.split(' ').slice(1).join(' ') || '';
     divNombre.appendChild(pNombre);
     divNombre.appendChild(pApellido);
 
-    // Añadimos imagen y nombre a la card
     card.appendChild(img);
     card.appendChild(divNombre);
 
-    // 3. 📊 VALOR / INFO (Fuera de la card, abajo)
+    // 3. Info inferior
     const info = document.createElement('div');
     info.className = 'info-destacada';
-    
+
     let datoExtra = 'N/A';
-    if (etiqueta === 'MÁS CARA') {
+    if (tipo === 'most_expensive') {
         datoExtra = formatearValorMercado(jugadora.market_value) || 'N/A';
-    } else if (etiqueta === 'MÁS JOVEN' || etiqueta === 'MÁS MAYOR') {
-        datoExtra = calcularEdad(jugadora.nacimiento) + ' años';
-    } else if (etiqueta === 'MÁS ALTA') {
+    } else if (tipo === 'youngest' || tipo === 'oldest') {
+        const edad = calcularEdad(jugadora.nacimiento);
+        datoExtra = edad != null ? t('team.featured.years_old', { age: edad }) : 'N/A';
+        // Guardamos la edad para poder retraducirla en caliente sin recalcular
+        cardContainer.dataset.age = edad ?? '';
+    } else if (tipo === 'tallest') {
         const alturaVal = jugadora.altura || jugadora.height;
-        if (alturaVal) {
-            datoExtra = alturaVal < 3 ? `${alturaVal} m` : `${alturaVal} cm`;
-        } else {
-            datoExtra = 'N/A';
-        }
+        datoExtra = alturaVal ? (alturaVal < 3 ? `${alturaVal} m` : `${alturaVal} cm`) : 'N/A';
     }
 
     info.innerHTML = `<p>${datoExtra}</p>`;
 
-    // Ensamblar ordenadamente en el contenedor principal
     cardContainer.appendChild(badge);
     cardContainer.appendChild(card);
     cardContainer.appendChild(info);
-    
-    // Evento de clic en la tarjeta
-    card.onclick = () => window.location.href = `jugadora_ficha.html?id=${jugadora.id_jugadora}&slug=${slugNombre}`;
-    
+
+    card.onclick = () => {
+        window.location.href = `jugadora_ficha.html?id=${jugadora.id_jugadora}&slug=${slugNombre}`;
+    };
+
     return cardContainer;
 }
 
@@ -503,10 +506,10 @@ async function displayJugadorasActuales(id, jugadoras, color) {
     if (destacadosContainer) {
         destacadosContainer.innerHTML = '';
         const { masCara, masJoven, masMayor, masAlta } = obtenerJugadorasDestacadas(jugadoras);
-        destacadosContainer.appendChild(crearCardDestacada(masCara, 'MÁS CARA'));
-        destacadosContainer.appendChild(crearCardDestacada(masJoven, 'MÁS JOVEN'));
-        destacadosContainer.appendChild(crearCardDestacada(masMayor, 'MÁS MAYOR'));
-        destacadosContainer.appendChild(crearCardDestacada(masAlta, 'MÁS ALTA'));
+        destacadosContainer.appendChild(crearCardDestacada(masCara, 'most_expensive'));
+        destacadosContainer.appendChild(crearCardDestacada(masJoven, 'youngest'));
+        destacadosContainer.appendChild(crearCardDestacada(masMayor, 'oldest'));
+        destacadosContainer.appendChild(crearCardDestacada(masAlta, 'tallest'));
     }
 
     const fragment = document.createDocumentFragment();
@@ -528,6 +531,23 @@ async function displayJugadorasActuales(id, jugadoras, color) {
     // 2. Después inicializamos el slider ya con las cartas presentes en el DOM
     requestAnimationFrame(() => {
         initJugadorasSlider(id, 0);
+    });
+
+    onLangChange(() => {
+        document.querySelectorAll('.destacada-card-container').forEach((card) => {
+            const tipo = card.dataset.featuredType;
+            const badge = card.querySelector('.badge-destacada');
+            if (tipo && badge) {
+                badge.textContent = t(`team.featured.${tipo}`);
+            }
+
+            if ((tipo === 'youngest' || tipo === 'oldest') && card.dataset.age) {
+                const pInfo = card.querySelector('.info-destacada p');
+                if (pInfo) {
+                    pInfo.textContent = t('team.featured.years_old', { age: card.dataset.age });
+                }
+            }
+        });
     });
 }
 

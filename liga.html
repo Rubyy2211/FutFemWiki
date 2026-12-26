@@ -56,8 +56,8 @@
             <!-- Menú de navegación -->
             <nav class="nav-container" id="nav-menu">
                 <ul class="nav-links">
-                    <li><a href="jugadoras.html" class="active">Jugadoras</a></li>
-                    <li><a href="ligas.html">Equipos</a></li>
+                    <li><a href="jugadoras.html" data-i18n="menu.players">Jugadoras</a></li>
+                <li><a href="ligas.html" class="active" data-i18n="menu.teams">Equipos</a></li>
                 </ul>
             </nav>
         </div>
@@ -78,6 +78,10 @@
 <script src="https://unpkg.com/maplibre-gl@5.18.0/dist/maplibre-gl.js" defer></script>
 <script type="module">
     import { inicializarEquiposLiga } from '/js/equipos-liga.js';
+    import { initI18n } from '/js/utils/i18n.js';
+
+
+    await initI18n();
 
     // 1. Capturamos los parámetros del Query String de la URL actual (?id=X)
     const urlParams = new URLSearchParams(window.location.search);

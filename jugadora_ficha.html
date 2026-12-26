@@ -81,8 +81,8 @@
             <!-- Menú de navegación -->
             <nav class="nav-container" id="nav-menu">
                 <ul class="nav-links">
-                    <li><a href="jugadoras.html" class="active">Jugadoras</a></li>
-                    <li><a href="ligas.html">Equipos</a></li>
+                    <li><a href="jugadoras.html" class="active" data-i18n="menu.players">Jugadoras</a></li>
+                    <li><a href="ligas.html" data-i18n="menu.teams">Equipos</a></li>
                 </ul>
             </nav>
         </div>
@@ -165,7 +165,7 @@
                     <div style="display: flex; flex-direction: row; height: 100%; align-items: center; width: 75%;">
                         <div class="column">
                             <div id="equipo" class="bloque-dato">
-                                <p>Equipo</p>
+                                <p data-i18n="player.team">Equipo</p>
                                 <span id="equipo-nombre">
                                     <a id="equipo-nombre-link" href="#">
                                         <img id="escudo-equipo" src="/img/equipo-predeterm.svg" id="escudo" alt="equipo" style="max-width: 50px; max-height: 50px;">
@@ -174,7 +174,7 @@
                                 </span>
                             </div>
                             <div id="nacionalidad" class="bloque-dato">
-                                <p>Nacionalidad/Región</p>
+                                <p data-i18n="player.country">Nacionalidad/Región</p>
                                 <span id="nacionalidad-nombre">
                                     <a href="#">
                                         <span id="bandera-pais" class="fi fi-xx"></span>
@@ -183,21 +183,21 @@
                                 </span>
                             </div>
                             <div class="bloque-dato">
-                                <p>Nacimiento</p>
+                                <p data-i18n="player.birth">Nacimiento</p>
                                 <span id="nacimiento-datos">0000-00-00</span>
                             </div>
                         </div>
                         <div class="column">
                             <div class="bloque-dato">
-                                <p id="value">Valor de mercado</p>
+                                <p id="value" data-i18n="player.market_value">Valor de mercado</p>
                                 <span id="valor">10000 €</span>
                             </div>
                             <div class="bloque-dato">
-                                <p>Altura</p>
+                                <p data-i18n="player.height">Altura</p>
                                 <span id="altura-datos">000 cm</span>
                             </div>
                             <div id="pie-habil" class="bloque-dato">
-                                <p id="pie">Pie</p>
+                                <p id="pie" data-i18n="player.foot">Pie</p>
                                 <img id="pie-img" src="/img/none.webp" alt="pie-habil" style="max-width: 50px;">
                             </div> 
                         </div>
@@ -439,11 +439,11 @@
                 </div>
             </div>
                 <div id="selector">
-                    <a href="#jugadora-datos">Información</a>
+                    <a href="#jugadora-datos" data-i18n="menu.info">Información</a>
                     <div class="vr"></div>
-                    <a href="#jugadora-ficha">Trayectoria</a>
+                    <a href="#jugadora-ficha" data-i18n="menu.career">Trayectoria</a>
                     <div class="vr"></div>
-                    <a href="#jugadora-companyeras">Compañeras</a>
+                    <a href="#jugadora-companyeras" data-i18n="menu.teammates">Compañeras</a>
                 </div>
         </div>
     </div>
@@ -453,6 +453,7 @@
     <script type="module" defer>
     import { cargarFichaJugadora } from '/js/ficha-jugadora.js';
     import { CanvasBackground } from '/js/index.js';
+    import { initI18n } from '/js/utils/i18n.js';
 
     // Obtener los parámetros de la URL (?id=...&slug=...)
     const urlParams = new URLSearchParams(window.location.search);
@@ -513,6 +514,7 @@
         console.warn("No se proporcionó ningún ID de jugadora en la URL.");
     }
     
+    await initI18n();
 </script>
 </body>
 </html>

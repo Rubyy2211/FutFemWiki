@@ -3,6 +3,7 @@ import { handleAutocompletePosicion } from '/js/api/posiciones.js';
 import { equiposxliga, handleAutocompleteEquipo, fetchEquipoById } from '/js/api/equipos.js';
 import { fetchAllJugadoras, formatearValorMercado, calcularEdad } from '/js/api/jugadora.js';
 import { API_BASE_URL } from '/js/config.js';
+import { obtenerTextoPosicion } from '/js/api/posiciones.js';
 
 //import { calcularEdad } from '/static/js/games/funciones-comunes.js';
 //import { getDominantColors, rgbToRgba } from '/static/js/utils/color.thief.js';
@@ -579,7 +580,6 @@ export function displayEquipos(equipos, container) {
 export function actualizarCardJugadora(jugadora) {
     if (!jugadora) return;
 
-    // Elementos de la Card
     const cardContainer = document.getElementById('jugadora-card');
     const imgCard = document.getElementById('jugadora-img');
     const posCard = document.getElementById('jugadora-posicion');
@@ -587,34 +587,81 @@ export function actualizarCardJugadora(jugadora) {
     const paisCard = document.getElementById('jugadora-pais');
     const ligaCard = document.getElementById('jugadora-liga');
     const clubLogoCard = document.getElementById('jugadora-club-logo');
-    cardContainer.style.setProperty('--color-equipo', jugadora.equipo.color || 'var(--color-primario)');
 
-    // 1. Imagen de la jugadora
+    if (cardContainer) {
+        cardContainer.style.setProperty('--color-equipo', jugadora.equipo?.color || 'var(--color-primario)');
+    }
+
     if (imgCard) {
         imgCard.src = jugadora.imagen || '/img/predeterm.png';
         imgCard.onerror = () => { imgCard.src = '/img/predeterm.png'; };
     }
 
-    // 2. Posición (Unifica o muestra la principal)
+    // 2. Posición traducida con fallback garantizado
     if (posCard) {
-        posCard.textContent = jugadora.posiciones_abrev?.[0] 
-                        || jugadora.Posiciones[0]?.abreviatura 
-                        || 'POS';
+        const posiciones = Array.isArray(jugadora.Posiciones) ? jugadora.Posiciones : [];
+        const posPrincipal = posiciones[0] || null;
+
+        const posId =
+            posPrincipal?.id ??
+            posPrincipal?.id_posicion ??
+            jugadora.posiciones_ids?.[0] ??
+            posCard.dataset.posId ??
+            null;
+
+        const fallbackAbbr =
+            posPrincipal?.abreviatura_original ||
+            jugadora.posiciones_abrev?.[0] ||
+            posPrincipal?.abreviatura ||
+            posCard.dataset.fallbackAbbr ||
+            posPrincipal?.nombre?.slice(0, 3).toUpperCase() ||
+            'POS';
+
+        const fallbackName =
+            posPrincipal?.nombre_original ||
+            posPrincipal?.nombre ||
+            posCard.dataset.fallbackName ||
+            fallbackAbbr;
+
+        let sigla = fallbackAbbr;
+        let nombre = fallbackName;
+
+        if (typeof obtenerTextoPosicion === 'function') {
+            try {
+                const fuente = posPrincipal || (posId != null ? { id: Number(posId), abreviatura: fallbackAbbr, nombre: fallbackName } : null);
+                if (fuente != null) {
+                    const res = obtenerTextoPosicion(fuente, fallbackAbbr, fallbackName);
+                    const candidataSigla = res?.sigla ?? res?.abreviatura;
+                    const candidataNombre = res?.nombre ?? res?.titulo;
+
+                    if (candidataSigla && !String(candidataSigla).startsWith('positions.')) {
+                        sigla = candidataSigla;
+                    }
+                    if (candidataNombre && !String(candidataNombre).startsWith('positions.')) {
+                        nombre = candidataNombre;
+                    }
+                }
+            } catch {
+                // Mantiene fallbackAbbr / fallbackName sin dejar la card vacía
+            }
+        }
+
+        posCard.textContent = sigla;
+        posCard.title = nombre;
+
+        if (posId != null) posCard.dataset.posId = String(posId);
+        posCard.dataset.fallbackAbbr = fallbackAbbr;
+        posCard.dataset.fallbackName = fallbackName;
     }
 
-    // 3. Nombre o Apodo
     if (nombreCard) {
         nombreCard.textContent = jugadora.apodo || jugadora.nombre_completo || 'Nombre Jugadora';
     }
 
-    // 4. Banderas de Nacionalidad
     if (paisCard) {
         paisCard.innerHTML = '';
-
-        // 1. Obtener la ISO probando ambas opciones (y asegurando que sea string)
         const iso = jugadora.nacionalidades_isos?.[0] || jugadora.nacionalidad?.iso;
 
-        // 2. Si existe la ISO, crear el icono de la bandera; si no, poner la bandera por defecto
         if (iso) {
             const span = document.createElement('span');
             span.className = `fi fi-${iso.toLowerCase()}`;
@@ -624,15 +671,12 @@ export function actualizarCardJugadora(jugadora) {
         }
     }
 
-    // 5. Escudo de la Liga
     if (ligaCard) {
         const logoLiga = jugadora.liga?.logo || jugadora.equipo?.liga?.logo || '/img/equipo-predeterm.svg';
-        console.log("Logo de la liga a mostrar:", jugadora);
         ligaCard.src = logoLiga;
         ligaCard.onerror = () => { ligaCard.src = '/img/equipo-predeterm.svg'; };
     }
 
-    // 6. Escudo del Club
     if (clubLogoCard) {
         const escudoClub = jugadora.equipo?.escudo || '/img/equipo-predeterm.svg';
         clubLogoCard.src = escudoClub;

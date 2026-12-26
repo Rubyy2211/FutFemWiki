@@ -143,7 +143,7 @@ export function actualizarMarkersZoom() {
 
         // Comprobamos si es el seleccionado
         const esSeleccionado = m.el.classList.contains('selected') || m.isSelected;
-        console.log(esSeleccionado)
+        //console.log(esSeleccionado)
 
         if (esSeleccionado) {
             // 🎯 FORZAR VISIBILIDAD TOTAL SIN IMPORTAR EL ZOOM
@@ -169,7 +169,7 @@ export function marcarEquipoSeleccionadoPorId(idSeleccionado) {
     // Recorremos el array global markersGroup que definiste en mapa.js
     markersGroup.forEach(m => {
         // Imprimimos el log para verificar
-        console.log("Comparando marcador ID:", m.id, "con seleccionado ID:", idSeleccionado);
+        //console.log("Comparando marcador ID:", m.id, "con seleccionado ID:", idSeleccionado);
 
         // Convertimos a String para evitar fallos si uno es number y el otro string
         if (String(m.id) === String(idSeleccionado)) {

@@ -1,3 +1,6 @@
+@view-transition {
+    navigation: auto;
+}
 body{
     overflow-y: hidden;
     background: var(--color-primario) !important;
@@ -252,19 +255,25 @@ body::before{
 }
 
 #container-companyeras {
-    height: 100%;
     width: 100%;
-    overflow-y: auto; /* Permite el scroll vertical si hay más elementos de los que caben */
+    display: grid;
+    grid-auto-flow: column;                 /* Llena primero las filas de cada columna y avanza en X */
+    grid-template-rows: repeat(3, 100px);   /* 2 filas de 100px (cambia a 3 si quieres más) */
+    grid-auto-columns: minmax(100px, 120px);
+    align-content: start;
+    gap: 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
     box-sizing: border-box;
     padding: 10px;
-    
-    display: grid;
-    /* Mínimo 100px de ancho por tarjeta, pero se expanden en proporción (1fr) */
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); 
-    grid-auto-rows: 100px; /* Alto fijo de 100px para cada fila */
-    align-content: start;  /* Mantiene los elementos arriba sin estirar el alto si hay pocos */
-    
-    gap: 12px; 
+    min-width: 0;                           /* Evita que un padre flex/grid bloquee el scroll */
+    scrollbar-gutter: stable;
+}
+
+
+#container-companyeras::-webkit-scrollbar{
+    height: 5px;
 }
 
 #ficha-jugadora-container .section #header-compañeras div button{

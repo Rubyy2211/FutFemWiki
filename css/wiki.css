@@ -22,3 +22,7 @@ header .header-container nav{
     align-items: center;
     overflow: hidden;
 }
+
+@view-transition {
+    navigation: auto;
+}

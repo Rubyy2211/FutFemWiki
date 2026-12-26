@@ -47,8 +47,8 @@
             <!-- Menú de navegación -->
             <nav class="nav-container" id="nav-menu">
                 <ul class="nav-links">
-                    <li><a href="jugadoras.html">Jugadoras</a></li>
-                    <li><a href="ligas.html" class="active">Equipos</a></li>
+                    <li><a href="jugadoras.html" data-i18n="menu.players">Jugadoras</a></li>
+                    <li><a href="ligas.html" class="active" data-i18n="menu.teams">Equipos</a></li>
                 </ul>
             </nav>
         </div>
@@ -118,7 +118,7 @@
                                 </span>
                             </div>
                             <div id="liga" class="bloque-dato">
-                                <p>Liga</p>
+                                <p data-i18n="team.league">Liga</p>
                                 <span id="liga-nombre">
                                     <a href="/equipo_ficha?id={{ jugadora.Equipo.id_equipo }}&slug={{ jugadora.Equipo.slug }}">
                                         <img id="logo-liga" src="/img/equipo-predeterm.svg" id="escudo" alt="liga" style="max-width: 50px; max-height: 50px;">
@@ -127,18 +127,18 @@
                                 </span>
                             </div>
                             <div class="bloque-dato">
-                                <p>Fundación</p>
+                                <p data-i18n="team.foundation">Fundación</p>
                                 <span id="fundacion-datos">0000</span>
                             </div>
                         </div>
                         <div class="column">
                             <div class="bloque-dato">
-                                <p id="value">Valor</p>
+                                <p id="value" data-i18n="team.value">Valor</p>
                                 <span id="valor">10000 €</span>
                             </div>
                             <div class="bloque-dato">
-                                <p>Estadio</p>
-                                <span id="estadio-datos"><a id="btn-estadio" href="#" target="_blank" rel="noopener noreferrer">Ubicación</a></span>
+                                <p data-i18n="team.stadium">Estadio</p>
+                                <span id="estadio-datos"><a id="btn-estadio" href="#" target="_blank" rel="noopener noreferrer" data-i18n="team.stadium_location">Ubicación</a></span>
                             </div>
                             <div id="pie-habil" class="bloque-dato" style="display: none;">
                                 <p id="pie">Pie</p>
@@ -211,7 +211,7 @@
                             
                              <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%;">
                             <hr style="width: 20%; margin-right: 10px; border: 1px solid #ccc; order: 0;">
-                            <h2 style="order: 1; margin-bottom: 0; text-wrap: nowrap;">Jugadoras Destacadas</h2>
+                            <h2 style="order: 1; margin-bottom: 0; text-wrap: nowrap;" data-i18n="team.highlighted_players">Jugadoras Destacadas</h2>
                             <hr style="width: 20%; margin-left: 10px; border: 1px solid #ccc; order: 2;">
                         </div>
                             
@@ -225,7 +225,7 @@
                         <section id="palmares">
                             <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%;">
                                 <hr style="width: 20%; margin-right: 10px; border: 1px solid #ccc; order: 0;">
-                                <h2 style="order: 1; margin-bottom: 0;">Palmarés</h2>
+                                <h2 style="order: 1; margin-bottom: 0;" data-i18n="team.trophies">Palmarés</h2>
                                 <hr style="width: 20%; margin-left: 10px; border: 1px solid #ccc; order: 2;">
                             </div>
                             <data id="divPalmares" style="height: 100%; width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center;"></data>
@@ -254,7 +254,7 @@
                         <div id="historicas-placeholder" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
                             <h3 id="historicas-equipo-nombre">--</h3>
                             <img id="historicas-escudo" src="" alt="Escudo">
-                            <p>Haz clic en una temporada para ver las jugadoras que han estado en el club</p>
+                            <p data-i18n="team.historic_placeholder">Haz clic en una temporada para ver las jugadoras que han estado en el club</p>
                         </div>
 
                         <select id="select-temporadas" class="select-temporadas-mobile"></select>
@@ -283,11 +283,11 @@
             </div> <!-- Cierre del div #resto -->
             <!-- Selector de Pestañas -->
             <div id="selector">
-                <a href="#info" class="active">Información</a>
+                <a href="#info" class="active" data-i18n="menu.info">Información</a>
                 <div class="vr"></div>
-                <a href="#plantilla">Plantilla</a>
+                <a href="#plantilla" data-i18n="menu.squad">Plantilla</a>
                 <div class="vr"></div>
-                <a href="#historicas">Históricas</a>
+                <a href="#historicas" data-i18n="menu.historic">Históricas</a>
             </div>
         </div>
     </div>
@@ -301,6 +301,7 @@
     <script type="module">
         import { initFicha } from './js/ficha-equipo.js';
         import { CanvasBackground } from '/js/index.js';
+        import { initI18n } from '/js/utils/i18n.js';
 
         // Obtener los parámetros de la URL actual
         const urlParams = new URLSearchParams(window.location.search);
@@ -433,6 +434,8 @@
                 });
             });
         });
+
+        await initI18n();
     </script>
 </body>
 </html>

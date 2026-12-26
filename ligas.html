@@ -154,8 +154,8 @@
         <!-- Menú de navegación -->
         <nav class="nav-container" id="nav-menu">
             <ul class="nav-links">
-                <li><a href="jugadoras.html">Jugadoras</a></li>
-                <li><a href="ligas.html" class="active">Equipos</a></li>
+                <li><a href="jugadoras.html" data-i18n="menu.players">Jugadoras</a></li>
+                <li><a href="ligas.html" class="active" data-i18n="menu.teams">Equipos</a></li>
             </ul>
         </nav>
     </div>
@@ -169,7 +169,7 @@
         <div id="cabecera-wiki-equipos" style="max-width: 100%;">
            
             <div id="cabecera-equipo" class="panel">
-                <h2 style="margin-bottom: 0;">Selección de Equipo</h2>
+                <h2 style="margin-bottom: 0;" data-i18n="leagues.select_title">Selección de Equipo</h2>
                 <div id="input-y-boton">
                     <!-- <p>{% trans "País" %}: </p> -->
                     <div id="filtros-pais">
@@ -212,14 +212,14 @@
 <script type="module">
     import { inicializarLigas } from './js/ligas.js';
     import { CanvasBackground } from './js/index.js';
-    
-    document.addEventListener('DOMContentLoaded', () => {
-        inicializarLigas();
-    });
+    import { initI18n } from '/js/utils/i18n.js';
 
     const heroCanvas = new CanvasBackground('canvas', {
         colors: ["#210936", "#836FFF", "#FF007A"] // Cyberpunk
     });
+
+    await initI18n();
+    await inicializarLigas();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
 </body>

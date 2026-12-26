@@ -50,7 +50,7 @@
         </header>
         <div class="hero-content" data-aos="fade-up" data-aos-duration="500">
             <h1 class="hero-title">FUTFEMWIKI</h1>
-            <p class="hero-subtitle">¡Bienvenid@ a FutFemWiki! Descubre, analiza y explora la base de datos del fútbol femenino.</p>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">¡Bienvenid@ a FutFemWiki! Descubre, analiza y explora la base de datos del fútbol femenino.</p>
 
             <!-- 🚀 Acciones Rápidas -->
             <!--<div class="hero-actions">
@@ -68,23 +68,23 @@
 
     <section id="jugadoras" data-aos="zoom-in" data-aos-duration="1000">
         <div id="jugadoras-content" data-aos="fade-right" data-aos-delay="1000" data-aos-duration="500">
-            <h2>JUGADORAS</h2>
-            <p class="hero-subtitle">¡Descubre más sobre tus jugadoras favoritas!</p>
-            <a href="/jugadoras.html" class="btn btn-primary">Explorar Jugadoras</a>
+            <h2 data-i18n="sections.players_title">JUGADORAS</h2>
+            <p class="hero-subtitle" data-i18n="sections.players_subtitle">¡Descubre más sobre tus jugadoras favoritas!</p>
+            <a href="/jugadoras.html" class="btn btn-primary" data-i18n="sections.players_cta">Explorar Jugadoras</a>
         </div>
     </section>
 
     <section id="equipos" data-aos="zoom-in" data-aos-duration="1000">
         <div id="equipos-content" data-aos="zoom-in" data-aos-delay="1000" data-aos-duration="500">
-            <h2>EQUIPOS</h2>
-            <p class="hero-subtitle">¡Descubre más sobre los equipos!</p>
-            <a href="/ligas.html" class="btn btn-primary">Explorar Equipos</a>
+            <h2 data-i18n="sections.teams_title">EQUIPOS</h2>
+            <p class="hero-subtitle" data-i18n="sections.teams_subtitle">¡Descubre más sobre los equipos!</p>
+            <a href="/ligas.html" class="btn btn-primary" data-i18n="sections.teams_cta">Explorar Equipos</a>
         </div>
     </section>
 </main>
 
 <div id="menu">
-    <a href="#bienvenida" class="active">Inicio</a><a href="#jugadoras">Jugadoras</a><a href="#equipos">Equipos</a>
+    <a href="#bienvenida" class="active" data-i18n="menu.home">Inicio</a><a href="#jugadoras" data-i18n="menu.players">Jugadoras</a><a href="#equipos" data-i18n="menu.teams">Equipos</a>
 </div>
 
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
@@ -101,6 +101,9 @@
     import { fetchAllJugadoras } from '/js/api/jugadora.js';
     import { fetchAllEquipos } from '/js/api/equipos.js';
     import { CanvasBackground } from '/js/index.js';
+    import { initI18n} from '/js/utils/i18n.js';
+
+    await initI18n();
 
     // Instancia para la sección Hero
     const heroCanvas = new CanvasBackground('canvas', {
