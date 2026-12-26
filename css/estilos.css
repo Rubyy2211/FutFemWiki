@@ -742,10 +742,28 @@ header.open{
     position: relative;
 }
 
+#lang-selector{
+    border-radius: 10px;
+    height: fit-content;
+    padding: 10px;
+    border: 1px solid white;
+    background: color-mix(in srgb, white 50%, transparent 50%);
+    font-weight: bold;
+    position: absolute;
+    right: 2dvw;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
 @media (max-width: 768px){
     .header-container{
         justify-content: space-between;
         align-items: center;
+    }
+
+    #lang-selector{
+        right: 12dvw;
+        padding: 5px;
     }
 }
 
