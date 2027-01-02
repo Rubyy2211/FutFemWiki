@@ -30,6 +30,7 @@
   },
   "players": {
     "filters": {
+      "filters_header": "Filtros",
       "positions_label": "Posiciones",
       "name_label": "Nombre",
       "country_label": "País/Región",

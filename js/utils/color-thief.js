@@ -7,18 +7,16 @@
  */
 function getDominantColors(image, count = 3) {
     const colorThief = new ColorThief();
+
     return new Promise((resolve, reject) => {
-        let img;
+        const src = typeof image === 'string'
+            ? image
+            : (image?.currentSrc || image?.src);
 
-        if (typeof image === 'string') {
-            img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.src = image;
-        } else {
-            img = image;
-        }
+        if (!src) return reject(new Error('Imagen inválida'));
 
-        if (!img) return reject('Imagen inválida');
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
 
         const process = () => {
             try {
@@ -29,12 +27,18 @@ function getDominantColors(image, count = 3) {
             }
         };
 
-        if (img.complete) {
+        img.onload = () => {
+            // Evita procesar frames vacíos en imágenes animadas/parciales
+            if (img.naturalWidth === 0) {
+                return reject(new Error('Imagen sin dimensiones'));
+            }
             process();
-        } else {
-            img.onload = process;
-            img.onerror = reject;
-        }
+        };
+
+        img.onerror = (err) => reject(err);
+
+        // Pequeño cache-bust solo si ya falló antes sin CORS, o usa URL limpia
+        img.src = src;
     });
 }
 

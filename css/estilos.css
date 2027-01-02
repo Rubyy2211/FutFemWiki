@@ -1,3 +1,5 @@
+@import url('lang-selector.css');
+
 :root {
     /* Colores principales */
     --color-primario: #920092;
@@ -640,9 +642,16 @@ input::placeholder{
     color: var(--color-delantera) !important;
 }
 
-.fi-cat{
-    background-image: url('/static/img/valencia.webp') !important;
+.fi.fi-val,
+.fi-val {
+    background-image: url('/img/valencia.webp') !important;
+    background-position: center !important;
     background-size: cover !important;
+    background-repeat: no-repeat !important;
+}
+
+.lang-picker__option[data-lang="va"]::before {
+    background-image: url('/static/img/valencia.webp');
 }
 
 @media (max-width: 768px){
@@ -712,6 +721,29 @@ input::placeholder{
     }
     .popup-ex .explicar div:last-child{
         width: 100%;
+    }
+}
+
+/* 1. Preparar el contenedor, forzar una línea y aplicar la animación directamente */
+.texto-oscilante {
+    white-space: nowrap;          /* Evita que salte de línea */
+    display: inline-block;        /* Necesario para que funcione el transform */
+    max-width: 100%;              /* Limita el ancho al de su tarjeta/padre */
+    overflow: hidden;             /* Oculta lo que sobresale visualmente */
+    will-change: transform;       /* Optimiza el rendimiento de la animación */
+    
+    /* La animación se ejecuta automáticamente al tener esta clase */
+    animation: oscilarSuave 3s ease-in-out infinite alternate;
+}
+
+/* 2. Definición del movimiento suave en X */
+@keyframes oscilarSuave {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        /* Se desplaza exactamente los píxeles que sobren gracias a la variable (con fallback de -25px) */
+        transform: translateX(var(--scroll-distance, -25px));
     }
 }
 
@@ -1053,11 +1085,18 @@ header ul li a.active {
     text-shadow:0px 0px 30px var(--color-primario);
 }
 
-header .botones{
+.nav-container {
+    margin-left: 0; /* Evita que el nav compita por el espacio */
+}
+
+header .botons {
     display: flex;
-    flex-direction: row;
+    flex-direction: row-reverse;
     align-items: center;
     gap: 10px;
+    order: 99;          /* Último en el eje principal */
+    margin-left: auto;  /* Empuja el bloque pegado al borde derecho */
+    margin-right: 0;
 }
 
 /*header .botones .user-profile-link{

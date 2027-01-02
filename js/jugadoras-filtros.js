@@ -195,6 +195,16 @@ function refrescarEtiquetasSteppers() {
     if (opcionesPaises[0]) {
         opcionesPaises[0].nombre = t('players.filters.all_countries');
     }
+    for (let i = 1; i < opcionesPaises.length; i++) {
+        const p = opcionesPaises[i];
+        if (!p) continue;
+        const id = p.id_pais ?? p.id ?? p.pais;
+        const base = p.nombre_original ?? p.nombre ?? '';
+        const trad = id != null ? t(`leagues.countries.${id}`) : '';
+        p.nombre_original = base;
+        p.nombre = trad && trad !== `leagues.countries.${id}` ? trad : base;
+    }
+
     if (opcionesLigas[0]) {
         opcionesLigas[0].nombre = t('players.filters.all_leagues');
     }
@@ -232,8 +242,7 @@ export async function inicializarFiltros() {
     inicializarControlesAltura();
     sincronizarUIAlturaPorIdioma();
 
-    if (unsubscribeLangFiltros) unsubscribeLangFiltros();
-    unsubscribeLangFiltros = onLangChange(() => {
+    onLangChange(() => {
         sincronizarUIAlturaPorIdioma();
         refrescarEtiquetasSteppers();
     });

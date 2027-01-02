@@ -31,6 +31,7 @@
 
   "players": {
     "filters": {
+      "filters_header": "Filters",
       "positions_label": "Positions",
       "name_label": "Name",
       "country_label": "Country/Region",

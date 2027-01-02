@@ -1,0 +1,191 @@
+.lang-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-family: inherit;
+    z-index: 50;
+}
+
+.lang-picker__native {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+.lang-picker__trigger {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.64);
+    background: rgba(179, 179, 179, 0.85);
+    backdrop-filter: blur(10px);
+    color: #f3f4f8;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    width: fit-content !important;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+@media (max-width: 768px){
+    .lang-picker__trigger{
+        padding: 3px 5px;
+        gap: 2px;
+    }
+}
+
+.lang-picker__trigger::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.28;
+    background-position: center;
+    background-size: cover;
+    filter: saturate(1.15) blur(1px);
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.lang-picker__trigger:hover,
+.lang-picker.is-open .lang-picker__trigger {
+    border-color: var(--equipo-color, #9b7bff);
+    background: rgba(85, 85, 85, 0.96);
+    color:  white !important;
+}
+
+.lang-picker__trigger:hover::before,
+.lang-picker.is-open .lang-picker__trigger::before {
+    opacity: 0.42;
+}
+
+.lang-picker__trigger > * {
+    position: relative;
+    z-index: 1;
+}
+
+.lang-picker__flag {
+    width: 1.25em;
+    height: 0.92em;
+    border-radius: 3px;
+    background-size: cover;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.lang-picker__caret {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    transition: transform 0.18s ease;
+}
+
+.lang-picker.is-open .lang-picker__caret {
+    transform: rotate(180deg);
+}
+
+.lang-picker__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 100%;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(69, 69, 69, 0.96);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lang-picker.is-open .lang-picker__menu {
+    display: flex;
+}
+
+.lang-picker__option {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    color: #eef0f6;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+/* Bandera como fondo difuminado/oscurecido en cada opción */
+.lang-picker__option::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    background-position: center;
+    background-size: cover;
+    filter: saturate(1.1) blur(1px);
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.lang-picker__option[data-lang="es"]::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0/flags/4x3/es.svg");
+}
+.lang-picker__option[data-lang="en"]::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0/flags/4x3/gb.svg");
+}
+.lang-picker__option[data-lang="nl"]::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0/flags/4x3/nl.svg");
+}
+
+.lang-picker__option[data-lang="val"]::before {
+    background-image: url("/img/valencia.webp") !important;
+}
+
+.lang-picker__trigger[data-lang="es"]::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0/flags/4x3/es.svg");
+}
+.lang-picker__trigger[data-lang="en"]::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0/flags/4x3/gb.svg");
+}
+.lang-picker__trigger[data-lang="nl"]::before {
+    background-image: url("https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0/flags/4x3/nl.svg");
+}
+.lang-picker__trigger[data-lang="val"]::before {
+    background-image: url("/img/valencia.webp") !important;
+}s
+
+.lang-picker__option > * {
+    position: relative;
+    z-index: 1;
+}
+
+.lang-picker__option:hover::before,
+.lang-picker__option.is-active::before {
+    opacity: 0.34;
+    color: white;
+}
+
+.lang-picker__option:hover,
+.lang-picker__option.is-active {
+    border-color: var(--equipo-color, rgba(155, 123, 255, 0.7));
+    color: white !important;
+}
+
+.i18n-floating-selector {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+}

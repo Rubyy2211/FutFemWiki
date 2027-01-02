@@ -289,7 +289,6 @@ body #wiki-equipos #wiki-container #cabecera-jugadora #filtros>div.filtro-group{
     width: 100%;
     z-index: 9999 !important;
     border-radius: 8px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
 .tags-input-wrapper input{
@@ -828,6 +827,10 @@ body #wiki-equipos #wiki-container #items-container .jugadora-item {
 .filtro-group span{
     max-height: 100px;
     min-height: 100%;
+}
+
+.filtro-group #toggle-posiciones-btn span{
+    min-height: fit-content;
 }
 
 .filtro-group input{

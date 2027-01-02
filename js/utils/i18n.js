@@ -1,4 +1,10 @@
-const SUPPORTED_LANGS = ['es', 'en'];
+const SUPPORTED_LANGS = ['es', 'val', 'en', 'nl'];
+const LANG_META = {
+    es: { label: 'ES', flag: 'es' },
+    en: { label: 'EN', flag: 'gb' },
+    nl: { label: 'NL', flag: 'nl' },
+    va: { label: 'VAL', flag: 'val' }, // o la clase que uses en flag-icons / CSS
+};
 const DEFAULT_LANG = 'es';
 const STORAGE_KEY = 'futfemwiki_lang';
 
@@ -139,35 +145,106 @@ function ensureLangSelector() {
         return;
     }
 
-    const host =
+    const headerContainer =
         document.querySelector('.header-container') ||
         document.querySelector('header .container') ||
-        document.querySelector('header') ||
-        document.body;
+        document.querySelector('header');
 
-    if (!host) return;
+    let host = headerContainer?.querySelector('.botons') || document.querySelector('.botones');
 
+    if (!host && headerContainer) {
+        host = document.createElement('div');
+        host.className = 'botones';
+        const toggle = headerContainer.querySelector('.nav-toggle');
+        if (toggle) {
+            toggle.replaceWith(host);
+            host.appendChild(toggle);
+        } else {
+            headerContainer.prepend(host);
+        }
+    }
+
+    if (!host) host = document.body;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'lang-picker';
+    if (host === document.body) wrapper.classList.add('i18n-floating-selector');
+
+    // Select nativo oculto para mantener compatibilidad con syncSelectors / formularios
     const select = document.createElement('select');
     select.id = 'lang-selector';
     select.dataset.langSelector = 'true';
     select.setAttribute('aria-label', 'Language');
+    select.className = 'lang-picker__native';
 
-    const labels = { es: 'ES', en: 'EN' };
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lang-picker__trigger';
+    button.setAttribute('aria-expanded', 'false');
+
+    const menu = document.createElement('div');
+    menu.className = 'lang-picker__menu';
+    menu.setAttribute('role', 'listbox');
+
     SUPPORTED_LANGS.forEach((lang) => {
+        const meta = LANG_META[lang] || { label: lang.toUpperCase(), flag: lang };
+
         const option = document.createElement('option');
         option.value = lang;
-        option.textContent = labels[lang] || lang.toUpperCase();
+        option.textContent = meta.label;
         select.appendChild(option);
+
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'lang-picker__option';
+        item.dataset.lang = lang;
+        item.setAttribute('role', 'option');
+        item.innerHTML = `<span class="fi fi-${meta.flag} lang-picker__flag" aria-hidden="true"></span><span>${meta.label}</span>`;
+
+        item.addEventListener('click', () => {
+            select.value = lang;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            closeMenu();
+        });
+
+        menu.appendChild(item);
+    });
+
+    function renderTrigger(lang) {
+        const meta = LANG_META[lang] || { label: lang.toUpperCase(), flag: lang };
+        button.dataset.lang = lang;
+        button.innerHTML = `
+            <span class="fi fi-${meta.flag} lang-picker__flag" aria-hidden="true"></span>
+            <span class="lang-picker__code">${meta.label}</span>
+            <span class="lang-picker__caret" aria-hidden="true">▾</span>
+        `;
+        menu.querySelectorAll('.lang-picker__option').forEach((el) => {
+            el.classList.toggle('is-active', el.dataset.lang === lang);
+        });
+    }
+
+    function closeMenu() {
+        wrapper.classList.remove('is-open');
+        button.setAttribute('aria-expanded', 'false');
+    }
+
+    button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = wrapper.classList.toggle('is-open');
+        button.setAttribute('aria-expanded', String(open));
+    });
+
+    select.addEventListener('change', () => renderTrigger(select.value));
+
+    document.addEventListener('click', (e) => {
+        if (!wrapper.contains(e.target)) closeMenu();
     });
 
     select.value = currentLang;
+    renderTrigger(currentLang);
 
-    if (host === document.body) {
-        select.classList.add('i18n-floating-selector');
-        document.body.appendChild(select);
-    } else {
-        host.appendChild(select);
-    }
+    wrapper.append(select, button, menu);
+    host.appendChild(wrapper);
 }
 
 export async function esperarIdiomaListo() {

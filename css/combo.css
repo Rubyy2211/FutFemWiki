@@ -97,6 +97,7 @@
     cursor: pointer;
 
     background: var(--color-secundario);
+    color: var(--color-detalles);
 
     border-bottom: 1px solid
         color-mix(
